@@ -1,0 +1,3 @@
+# The label of the runners with Docker, which .forgejo/workflows/e2e.yml uses.
+self-hosted-runner:
+  labels: [docker]

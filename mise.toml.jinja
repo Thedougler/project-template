@@ -1,0 +1,39 @@
+{#- Without Godot, this is mise.toml, word for word: an include would render the braces that mise reads itself.
+    test-projects.sh compares the two. -#}
+{% if godot == 'none' %}{% raw %}# The project's pinned tools and tasks, for CI and for your machine: `mise run ci`.
+# Pin each tool to an exact version; Renovate bumps the pins through pull requests.
+#
+# Each check is a task named `ci:<name>` that lists every file it reads as `sources`. CI runs a check only when a change
+# touches one of them, or the check's own task or tools here. `enable_tools` names the [tools] a check runs with, and
+# `vars = { system_packages = "apt:<name>" }` its system packages, so CI installs no others for it. What several checks
+# need first (`setup:deps`, `build`) is a plain task they name in `depends`: it runs once, and only when a check needs it.
+#
+# The standard tasks (`setup`, `ci` and the others) and the shared workflow, shell, Markdown, prose, secret and task
+# checks are in .config/mise/conf.d/template.toml. The project's own setup steps are a task named `setup:project` here.
+[tools]
+# node = "24.22.3"
+# go = "1.27.5"
+
+[tasks.test]
+# `mise run test <target>` runs a part of the tests: README.md of Thedougler/repo-template, "Run part of the checks".
+# Context7: /jdx/mise, "task arguments usage field" and "depends with usage arguments"
+description = "The tests, or only a package, folder, file or test"
+usage = 'arg "[target]" help="Run only this package, folder, file or test, such as packages/cart"'
+depends = ["ci:test {% if usage.target %}{{ usage.target | quote }}{% endif %}"]
+
+[tasks."ci:test"]
+description = "Replace with this project's tests"
+sources = ["src/**", "tests/**"]
+run = 'echo "Add the test command to ci:test in mise.toml"'
+{% endraw %}{% else -%}
+# The project's own pinned tools and tasks, for CI and for your machine: `mise run ci`.
+# Pin each tool to an exact version; Renovate bumps the pins through pull requests.
+#
+# The Godot project's tools and tasks are in .config/mise/conf.d/with-godot.toml, and the shared ones in template.toml
+# beside it. A task here adds to one of the same name there with `depends` alone, and replaces it with a `run`.
+#
+# Each check is a task named `ci:<name>` that lists every file it reads as `sources`. CI runs a check only when a change
+# touches one of them, or the check's own task or tools here. `enable_tools` names the [tools] a check runs with, and
+# `vars = { system_packages = "apt:<name>" }` its system packages, so CI installs no others for it.
+[tools]
+{% endif -%}

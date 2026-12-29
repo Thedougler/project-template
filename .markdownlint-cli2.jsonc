@@ -1,0 +1,23 @@
+// markdownlint's defaults, without the rules that are only about style: line length, bare links, emphasis used as a
+// heading, list numbering and table spacing.
+{
+  // release-please writes CHANGELOG.md, in its own style.
+  "ignores": ["**/node_modules/**", "**/.venv/**", "CHANGELOG.md"],
+  "config": {
+    // GDScript is indented with tabs.
+    // Context7: /davidanson/markdownlint, "MD010 ignore_code_languages"
+    "MD010": { "ignore_code_languages": ["gdscript"] },
+    "default": true,
+    "MD013": false,
+    "MD029": false,
+    "MD034": false,
+    "MD036": false,
+    // An agent definition's title is the `name` in its front matter, and its text starts without a heading.
+    // Context7: /davidanson/markdownlint, "MD041 front_matter_title"
+    "MD041": { "front_matter_title": "^\\s*\"?(title|name)\"?\\s*[:=]" },
+    "MD060": false
+  },
+  // GitHub puts the pull request's title above this text.
+  // Context7: /davidanson/markdownlint-cli2, "overrides filter combine"
+  "overrides": [{ "filter": [".github/pull_request_template.md"], "combine": "merge", "config": { "MD041": false } }]
+}

@@ -1,0 +1,242 @@
+# The tasks a project starts with. People, agents, CI, image builds and the Git hooks call these names: setup,
+# build, lint, test, fmt, ci, and dev where there is something to run (repo-template's README.md). Change them to suit
+# the project, here or in mise.toml, where `depends` alone adds to the task here and a definition with `run` replaces it.
+# Context7: /jdx/mise, "Split config with conf.d" and "layered task definitions"
+min_version = "2026.12.14"
+
+# What the npm tools below run on. A project that uses Node.js pins its own version in mise.toml, which wins over this one.
+[tools]
+node = "26.15.1"
+# For ci:prose, and on PATH for you and for the Vale plugin's skills, hooks and MCP server, which need 3.32 or later.
+"aqua:vale-cli/vale" = "3.33.2"
+# Forgejo's command for issues and pull requests, with the commands of GitHub's `gh` (docs/agents/issue-tracker.md).
+# `setup:fgj` signs it in. No check runs it, so CI leaves it out (MISE_DISABLE_TOOLS). This is a commit after 0.7.0, whose
+# label flags fail on an organization's labels. Built from source, for which Go is here: the commit has no release, and
+# mise's backend `forgejo:` would send FORGEJO_TOKEN, the token of our own server, to Codeberg.
+# Context7: /jdx/mise, "go backend"
+go = "1.27.5"
+# Go makes its module cache read-only, and then `rm -rf` fails on a temporary home. The flag keeps it writable.
+# Context7: /jdx/mise, "go backend install_env"
+"go:codeberg.org/romaintb/fgj" = { version = "0.7.1-0.20261228183817-d7de32aba82c", install_env = { GOFLAGS = "-modcacherw" } }
+
+# What Node.js 26 loads: libatomic. A project's own packages go in its mise.toml.
+[bootstrap.packages]
+"apt:libatomic1" = "latest"
+
+# A fresh checkout to ready: the dev container, Claude Code's cloud sessions and the software factory's runs start with
+# it, and you can too (`scripts/setup.sh` where mise is not installed). Everything a check needs is declared here or in a
+# step below, so nobody installs anything by hand. A second run changes nothing and needs no network, which
+# devcontainer.yml checks. With CI=true it leaves out what only a person's checkout needs: the skills and the Git
+# hooks.
+# Context7: /jdx/mise, "bootstrap packages apt"
+[tasks.setup]
+description = "Install the system packages, tools, dependencies, Vale styles, agent skills and Git hooks, run the project's own setup steps, then build"
+run = [
+  "mise bootstrap packages apply --yes",
+  "mise install --include-task-tools",
+  { task = "setup:system" },
+  { task = "setup:deps" },
+  { task = "setup:vale" },
+  { task = "setup:fgj" },
+  { task = "setup:skills" },
+  { task = "setup:hooks" },
+  { task = "setup:project" },
+  { task = "build" },
+]
+
+[tasks."setup:system"]
+description = "System packages a tool lists itself, such as a browser's: define the task in mise.toml. Others go in [bootstrap.packages]"
+run = "true"
+
+[tasks."setup:deps"]
+description = "Install the project's dependencies (mise.setup.toml); a check that needs them names it in `depends`"
+run = "mise -E setup deps >&2" # stdout is for the task that needs them, which can print JSON
+
+[tasks."setup:fgj"]
+description = "Sign fgj in to this checkout's Forgejo server with the login that git has for it"
+enable_tools = []
+run = "scripts/setup-fgj.sh"
+
+[tasks."setup:skills"]
+description = "Install Nick's and Matt Pocock's agent skills, the others skill-writer loads, and Vale's plugin for omp, for this user when they are missing; `--update` updates what is there"
+tools = { "npm:skills" = "1.12.2" }
+run = "scripts/setup-skills.sh"
+
+# omp sets CI=true in the shells of its agents, on your own machine too, and OMPCODE there alone.
+[tasks."setup:hooks"]
+description = "Install the Git hooks, which check each commit and push (lefthook.yml)"
+enable_tools = []
+tools = { lefthook = "2.3.3" }
+run = '[ "${CI:-}${OMPCODE:-}" = true ] || lefthook install'
+
+[tasks."setup:project"]
+description = "This project's own setup steps: define the task in mise.toml to add them"
+run = "true"
+
+[tasks.build]
+description = "Build the project: define the task in mise.toml, with `sources` and `outputs` so that a second build does nothing"
+run = "true"
+
+[tasks.lint]
+description = "Every check that only reads the code: the shared ones, and the project's ci:lint, ci:types and ci:format"
+depends = ["ci:{conflicts,workflows,shell,markdown,prose,spelling,secrets,tasks,layout,python,web,ruff,black,biome,eslint,godot-lint,godot-format,lint,types,format}"]
+
+[tasks.test]
+description = "The project's tests: define the task in mise.toml, with `depends` naming its ci:<name> tests"
+run = "true"
+
+[tasks.fmt]
+description = "Fix the formatting: every fmt:<name> task"
+depends = ["fmt:*"]
+
+[tasks.ci]
+description = "Every check CI runs"
+depends = ["ci:*"]
+
+# Each shared check names the only tools (`enable_tools`) and system packages (`vars.system_packages`, which project-ci.yml
+# reads) of the project it runs with, so CI installs nothing else for it, and reads only the files that changed where it
+# judges each file alone (scripts/changed-files.sh). Such a check, and the one that reads the commits, has `outputs = []`:
+# mise would otherwise take a pass over some files, or over fewer commits, for a pass over all of them.
+# Context7: /jdx/mise, "task enable_tools" and "outputs freshness"
+[tasks."ci:tasks"]
+description = "The standard tasks exist, everything calls them, and only the setup installs, always a named version"
+enable_tools = []
+vars = { system_packages = "" }
+sources = [".github/**", ".forgejo/**", "**/Dockerfile", "**/*.sh", "mise*.toml", ".config/mise/**", "lefthook.yml"]
+tools = { jq = "1.8.2" }
+run = "scripts/check-tasks.sh"
+
+[tasks."ci:layout"]
+description = "Every file is where the standard layout has its kind, so that CI can tell code from documents"
+sources = ["**/*"]
+enable_tools = []
+vars = { system_packages = "" }
+run = "scripts/check-layout.sh"
+
+# Elsewhere than on a runner there is nothing to compare: your machine and the dev container have a release of their own.
+# Every file is a source, so that a new image of the runner shows up at the next change, whatever that is.
+# Context7: /jdx/mise, "task skip_if"
+[tasks."ci:ubuntu"]
+description = "The dev container has the Ubuntu release of CI's runner, so both have the same system packages"
+sources = ["**/*", ".devcontainer/Dockerfile"]
+outputs = []
+enable_tools = []
+vars = { system_packages = "" }
+skip_if = '[ "${GITHUB_ACTIONS:-}" != true ] || [ "$(uname -s)" != Linux ]'
+run = "scripts/check-ubuntu.sh"
+
+# project-ci.yml looks for the same pattern before it reads the mise config, which a marker can break.
+[tasks."ci:conflicts"]
+description = "No conflict marker in what Git tracks; `-- <file>...` reads those files alone"
+sources = ["**/*"]
+outputs = []
+enable_tools = []
+vars = { system_packages = "" }
+run = "! git grep --cached -nE '^(<<<<<<<|>>>>>>>)( |$)' --"
+
+[tasks."ci:workflows"]
+description = "actionlint and zizmor over the workflows of GitHub or Forgejo: syntax, then security"
+sources = [".github/workflows/*.yml", ".github/workflows/*.yaml", ".forgejo/workflows/*.yml", ".forgejo/workflows/*.yaml", ".github/actionlint.yaml", ".github/zizmor.yml"]
+enable_tools = []
+vars = { system_packages = "" }
+tools = { actionlint = "1.7.12", shellcheck = "0.12.0", "aqua:zizmorcore/zizmor" = "1.33.1" }
+# Both tools find GitHub's workflows by themselves, fail where there are none, and read Forgejo's only by name. actionlint
+# finds its config by itself only beside GitHub's workflows.
+run = """
+set -e
+if [ -d .github/workflows ]; then
+  actionlint
+  zizmor --offline --no-progress --min-severity medium .github/
+fi
+files=$(git ls-files '.forgejo/workflows/*.yml' '.forgejo/workflows/*.yaml')
+if [ -n "$files" ]; then
+  config=.github/actionlint.yaml
+  [ -f "$config" ] || config=
+  actionlint ${config:+-config-file "$config"} $files
+  zizmor --offline --no-progress --min-severity medium $files
+fi
+"""
+
+[tasks."ci:shell"]
+description = "shellcheck over the scripts with a shell's shebang line"
+sources = ["**/*"]
+outputs = []
+enable_tools = []
+vars = { system_packages = "" }
+tools = { shellcheck = "0.12.0" }
+# The list goes through a file, so that a failed selection fails the check: `git grep` exits 1 when no file has a shell's
+# shebang line, which rules out `pipefail` here.
+run = """
+set -e
+files=$(mktemp)
+trap 'rm -f "$files"' EXIT
+scripts/changed-files.sh ':(glob)**/.shellcheckrc' .config/mise/conf.d/template.toml -- . >"$files"
+xargs -0 -r git grep -nIE '^#!.*[/ ](sh|bash|dash)( |$)' -- <"$files" | sed -n 's/:1:.*//p' | xargs -r shellcheck
+"""
+
+[tasks."ci:markdown"]
+description = "Markdown check: markdownlint over the .md files; `mise run fmt:markdown` fixes what it can"
+sources = ["**/*.md", "**/.markdownlint*", "docs/**/.markdownlint*", ".agents/**/.markdownlint*", ".claude/**/.markdownlint*", ".github/**/.markdownlint*", ".omp/**/.markdownlint*", "scripts/changed-files.sh"]
+outputs = []
+enable_tools = ["node"]
+vars = { system_packages = "apt:libatomic1" }
+tools = { "npm:markdownlint-cli2" = "0.25.0" }
+shell = "bash -euo pipefail -c" # Context7: /jdx/mise, "task shell"
+run = "scripts/changed-files.sh ':(glob)**/.markdownlint*' .config/mise/conf.d/template.toml -- '*.md' | xargs -0 -r markdownlint-cli2"
+
+[tasks."fmt:markdown"]
+description = "Fix what markdownlint can in every .md file"
+enable_tools = ["node"]
+tools = { "npm:markdownlint-cli2" = "0.25.0" }
+shell = "bash -euo pipefail -c"
+run = "scripts/changed-files.sh -- '*.md' | xargs -0 -r markdownlint-cli2 --fix"
+
+# In CI, what a pull request adds to its base, or main to its last green run; by hand, all of history. A false positive's
+# fingerprint goes in .gitleaksignore.
+# Context7: /gitleaks/gitleaks, "git command log-opts"
+[tasks."ci:secrets"]
+description = "gitleaks over the commits: no password, token or key in Git"
+sources = ["**/*"]
+outputs = []
+enable_tools = []
+vars = { system_packages = "" }
+tools = { "aqua:gitleaks/gitleaks" = "8.30.1" }
+run = 'gitleaks git --no-banner --redact --verbose --log-opts="${CI_BASE:+--diff-merges=first-parent $CI_BASE..}HEAD" .'
+
+# Vale doesn't look in the vocabulary for a rule with `nonword`. ai-tells.FigurativeFires doesn't need it, and without it a
+# project can accept a word that the rule reports, such as a game's term "misfire".
+# Context7: /websites/vale_sh, "existence nonword" and "Vocab"
+[tasks."setup:vale"]
+description = "Install the styles .vale.ini pins, for ci:prose, where there is a README.md or docs/ has Markdown"
+enable_tools = ["aqua:vale-cli/vale"]
+vars = { system_packages = "" }
+skip_if = "[ -z \"$(git ls-files README.md 'docs/*.md')\" ] || { [ -d .vale/styles/Google ] && [ -d .vale/styles/ai-tells ] && [ -d .vale/styles/Prompts ] && [ -f .vale/styles/config/dictionaries/techterms.dic ] && cmp -s .vale.ini .vale/synced.ini; }"
+# A runner names its cache of GitHub's releases in HTTP_CACHE. There Vale reads a copy of .vale.ini with the cache's URLs, so
+# that a job doesn't fail when GitHub does. The copy is beside .vale.ini because StylesPath is relative to it.
+# Context7: /websites/vale_sh, "Packages naming a package"
+run = [
+  """
+set -e
+if [ -z "${HTTP_CACHE:-}" ]; then
+  vale sync
+else
+  trap 'rm -f .vale.sync.ini' EXIT
+  sed "s#https://github\\.com/#http://$HTTP_CACHE/github.com/#g" .vale.ini >.vale.sync.ini
+  vale --config .vale.sync.ini sync
+fi
+""",
+  "sed -i.bak '/^nonword: true$/d' .vale/styles/ai-tells/FigurativeFires.yml && rm .vale/styles/ai-tells/FigurativeFires.yml.bak",
+  "cp .vale.ini .vale/synced.ini",
+]
+
+# A new config or style doesn't recheck every file, as it does for the other checks: a template update would then fail in
+# each project over text it didn't touch. A file is held to the current rules when a change touches it.
+[tasks."ci:prose"]
+description = "Prose check: Vale over README.md and the Markdown in docs/, for Google's style and AI writing patterns; fix the wording"
+sources = ["README.md", "docs/**", ".vale.ini", ".vale/styles/config/**", "scripts/changed-files.sh"]
+outputs = []
+enable_tools = ["aqua:vale-cli/vale"]
+vars = { system_packages = "" }
+depends = ["setup:vale"]
+shell = "bash -euo pipefail -c"
+run = "scripts/changed-files.sh -- README.md 'docs/*.md' | xargs -0 -r vale --no-global"

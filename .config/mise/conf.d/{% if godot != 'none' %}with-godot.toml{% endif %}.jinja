@@ -1,0 +1,271 @@
+# The Godot project in `{{ godot_root }}`: its pinned tools and tasks (repo-template's README.md, "Godot"). The Copier
+# answers `godot`, `godot_root` and `godot_version` choose what it starts with. A task or tool of the same
+# name in mise.toml wins over one here. The name sorts after template.toml, whose empty tasks these add to.
+# Context7: /jdx/mise, "layered task definitions"
+{%- set net = godot == 'dotnet' %}
+{#- Renovate bumps these here (.github/renovate.json5), and each project takes them with a template update. #}
+{#- renovate: datasource=github-releases depName=git-lfs/git-lfs #}
+{%- set lfs = '3.8.1' %}
+{#- renovate: datasource=pypi depName=gdtoolkit #}
+{%- set gdtoolkit = '4.8.0' %}
+{#- renovate: datasource=github-releases depName=astral-sh/uv #}
+{%- set uv = '0.14.0' %}
+{#- renovate: datasource=github-releases depName=Samsung/netcoredbg versioning=loose #}
+{%- set netcoredbg = '3.2.0-1092' %}
+{%- set in = '' if godot_root == '.' else godot_root ~ '/' %}
+{%- set script = 'node scripts/godot.mjs' %}
+{%- set at = '--root ' ~ godot_root %}
+{%- set engine = 'github:godotengine/godot' if net else 'godot' %}
+{#- What Godot reads: everything in its folder but text for people. In the root, also not what only tools read. #}
+{%- set reads = [in ~ '**/*', '!' ~ in ~ '**/*.md', '!' ~ in ~ '.godot/**'] %}
+{%- if not in %}
+{%- set reads = reads + ['!.*', '!.*/**', '!docs/**', '!CHANGELOG.md', '!paseo.json', '!lefthook.yml', '!release-please-config.json'] %}
+{%- endif %}
+{%- if net %}
+{%- set code = ['**/*.cs', '**/*.csproj', '**/*.sln', '**/*.slnx', '**/Directory.*.props', '**/Directory.*.targets', '**/packages.lock.json', '**/[Nn]u[Gg]et.[Cc]onfig', '**/.editorconfig', 'global.json', '!**/bin/**', '!**/obj/**', '!**/.godot/**'] %}
+{%- set reads = reads + code + (['!tests/**'] if in else []) %}
+{%- endif %}
+{%- set reads = reads + ['scripts/godot.mjs', 'scripts/godot/**'] %}
+
+[tools]
+{%- if net %}
+# Godot's .NET build. On macOS the executable keeps its name, which its signature covers.
+"github:godotengine/godot" = { version = "{{ godot_version }}", asset_pattern = 'Godot_v*_mono_{% raw %}{{ os(macos="macos") }}*{{ arch(x64="x86_64") }}{% endraw %}.zip', platforms = { linux-x64 = { rename_exe = "godot" }, linux-arm64 = { rename_exe = "godot" } } }
+{%- if dotnet_sdk != 'global.json' %}
+dotnet = "{{ dotnet_sdk }}"
+{%- else %}
+
+# The .NET SDK is the version in global.json, its one pin.
+[settings]
+idiomatic_version_file_enable_tools = ["dotnet"{% if 'packageManager' in toolchain %}, "npm", "pnpm", "yarn", "bun"{% endif %}]
+{%- endif %}
+{%- else %}
+godot = "{{ godot_version }}"
+{%- if 'uv' not in toolchain %}
+# Installs gdtoolkit. mise installs it first only when it is here, not in a task.
+# Context7: /jdx/mise, "pypi backend requirements"
+uv = "{{ uv }}"
+{%- endif %}
+{%- endif %}
+
+# Godot loads fontconfig for the system's fonts.
+[bootstrap.packages]
+"apt:libfontconfig1" = "latest"
+{%- if net %}
+# .NET ends at its start without ICU, which not every image has. The runtime package has ICU's version in its name, another
+# in each release of Ubuntu, and this one has none.
+# Context7: /dotnet/docs, "Install .NET on Ubuntu dependencies libicu"
+"apt:libicu-dev" = "latest"
+{%- endif %}
+{%- if godot_playtests %}
+# A display, and OpenGL and Vulkan in software, for the tasks that draw where there is no screen.
+{%- for package in ['xvfb', 'libgl1', 'libgl1-mesa-dri', 'libxcursor1', 'libxi6', 'libxinerama1', 'libxkbcommon0', 'libxrandr2', 'mesa-vulkan-drivers'] %}
+"apt:{{ package }}" = "latest"
+{%- endfor %}
+{%- endif %}
+
+[tasks.setup]
+depends_post = ["setup:godot"]
+
+[tasks."setup:godot"]
+description = "Import the Godot project and get the export template of its Godot version"
+enable_tools = ["node", "{{ engine }}"]
+depends = ["godot:import"]
+run = "{{ script }} templates {{ at }}"
+
+[tasks."setup:lfs"]
+description = "Get the files the project keeps in Git LFS, where .gitattributes names any"
+enable_tools = ["node"]
+run = "{{ script }} lfs {{ at }} -- git-lfs@{{ lfs }}"
+
+{% if net -%}
+# The first to write the build folders. What else writes there waits for it, and finds these projects compiled.
+[tasks."godot:compile"]
+description = "Compile the game's C# and the projects it refers to; does nothing when nothing changed"
+enable_tools = ["node", "dotnet"]
+depends = ["setup:deps"]
+sources = {{ (code + (['!tests/**'] if in else []) + ['scripts/godot.mjs']) | to_json }}
+outputs = ["{{ in }}.godot/compile.stamp"]
+run = "{{ script }} compile {{ at }}"
+
+{% endif -%}
+[tasks."godot:import"]
+description = "Import the project's resources{% if net %}, after the C# is compiled{% endif %}; does nothing when nothing changed"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+depends = ["setup:lfs"{% if net %}, "godot:compile"{% endif %}]
+sources = {{ reads | to_json }}
+outputs = ["{{ in }}.godot/import.stamp"]
+run = "{{ script }} import {{ at }}"
+
+[tasks.build]
+depends = ["godot:import"]
+
+{% if net -%}
+[tasks."ci:godot-format"]
+description = "`dotnet format` over the C#: formatting, style and analyzers"
+enable_tools = ["node", "dotnet"]
+depends = ["setup:deps"]
+wait_for = ["godot:compile", "ci:godot-test"] # it writes to the build folders of what isn't compiled yet
+sources = {{ (code + ['scripts/godot.mjs']) | to_json }}
+run = "{{ script }} format {{ at }} -- --verify-no-changes"
+
+[tasks."fmt:godot"]
+description = "Fix what `dotnet format` can"
+enable_tools = ["node", "dotnet"]
+depends = ["setup:deps"]
+run = "{{ script }} format {{ at }}"
+
+[tasks."ci:godot-test"]
+description = "The .NET test projects, without Godot"
+enable_tools = ["node", "dotnet"]
+usage = 'arg "[target]" help="Run only this folder or test project, such as tests/Rules.Tests"'
+depends = ["setup:deps"]
+wait_for = ["godot:compile"] # it compiles what the tests share with the game
+sources = {{ (code + ['tests/**', '!**/*.md', 'scripts/godot.mjs']) | to_json }}
+run = '{{ script }} test {{ at }} -- ${usage_target:+"$usage_target"}'
+
+[tasks.test]
+description = "The tests, or only a part of them"
+usage = 'arg "[target]" help="Run only this folder or test project, such as tests/Rules.Tests"'
+depends = ["ci:godot-test {% raw %}{% if usage.target %}{{ usage.target | quote }}{% endif %}{% endraw %}"{% if godot_playtests %}, "{% raw %}{% if usage.target %}setup:deps{% else %}ci:godot-playtest{% endif %}{% endraw %}"{% endif %}]
+{%- else -%}
+{%- set own = "'" ~ in ~ "*.gd' ':(exclude)" ~ in ~ "addons/' ':(exclude)scripts/godot/'" %}
+{%- set gdtools = '{ "pipx:gdtoolkit" = "' ~ gdtoolkit ~ '" }' -%}
+# Both judge each file alone, so in CI they read only those that changed (scripts/changed-files.sh).
+[tasks."ci:godot-lint"]
+description = "gdlint over the project's GDScript, less its addons"
+enable_tools = ["uv"]
+vars = { system_packages = "" }
+tools = {{ gdtools }}
+sources = ["{{ in }}**/*.gd", "gdlintrc", ".gdlintrc", "scripts/changed-files.sh"]
+outputs = []
+shell = "bash -euo pipefail -c"
+run = "scripts/changed-files.sh gdlintrc .gdlintrc .config/mise/conf.d/with-godot.toml -- {{ own }} | xargs -0 -r gdlint"
+
+[tasks."ci:godot-format"]
+description = "gdformat over the project's GDScript, less its addons; `mise run fmt:godot` fixes it"
+enable_tools = ["uv"]
+vars = { system_packages = "" }
+tools = {{ gdtools }}
+sources = ["{{ in }}**/*.gd", "gdformatrc", ".gdformatrc", "scripts/changed-files.sh"]
+outputs = []
+shell = "bash -euo pipefail -c"
+run = "scripts/changed-files.sh gdformatrc .gdformatrc .config/mise/conf.d/with-godot.toml -- {{ own }} | xargs -0 -r gdformat --check"
+
+[tasks."fmt:godot"]
+description = "Format the project's GDScript with gdformat"
+enable_tools = ["uv"]
+tools = {{ gdtools }}
+shell = "bash -euo pipefail -c"
+run = "scripts/changed-files.sh -- {{ own }} | xargs -0 -r gdformat"
+
+[tasks."ci:godot-test"]
+description = "Every function `test_*` in {{ in }}tests/**/test_*.gd, headless"
+enable_tools = ["node", "{{ engine }}"]
+usage = 'arg "[target]" help="Run only this folder, file or test, such as {{ in }}tests/test_player.gd::test_jumps"'
+depends = ["godot:import"]
+sources = {{ reads | to_json }}
+run = '{{ script }} test {{ at }} -- ${usage_target:+"$usage_target"}'
+
+[tasks.test]
+description = "The tests, or only a part of them"
+usage = 'arg "[target]" help="Run only this folder, file or test, such as {{ in }}tests/test_player.gd::test_jumps"'
+depends = ["ci:godot-load", "ci:godot-test {% raw %}{% if usage.target %}{{ usage.target | quote }}{% endif %}{% endraw %}"{% if godot_playtests %}, "{% raw %}{% if usage.target %}godot:import{% else %}ci:godot-playtest{% endif %}{% endraw %}"{% endif %}]
+{%- endif %}
+
+[tasks."ci:godot-load"]
+description = "Every script, scene and resource loads, with what it refers to"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+depends = ["godot:import"]
+sources = {{ reads | to_json }}
+run = "{{ script }} load {{ at }}"
+
+[tasks."ci:godot-smoke"]
+description = "The main scene starts headless without an error"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+depends = ["godot:import"]
+sources = {{ reads | to_json }}
+run = "{{ script }} smoke {{ at }}"
+
+[tasks.smoke]
+description = "Load every file of the project, then start the main scene, headless"
+depends = ["ci:godot-load", "ci:godot-smoke"]
+
+[tasks."ci:godot-export"]
+description = "Export a debug build for Linux x86_64 to .artifacts/godot/export/"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+depends = ["godot:import"]
+wait_for = ["ci:godot-load", "ci:godot-smoke", "ci:godot-test"{% if net %}, "ci:godot-format"{% endif %}{% if godot_playtests %}, "ci:godot-playtest"{% endif %}] # the editor rewrites caches{% if net %} and build folders{% endif %} that they read
+sources = {{ reads | to_json }}
+run = "{{ script }} export {{ at }}"
+
+[tasks."export:debug"]
+description = "Export a debug build for Linux x86_64 to .artifacts/godot/export/"
+depends = ["ci:godot-export"]
+{%- if godot_playtests %}
+
+# Opt-in (Copier's answer `godot_playtests`): a scene plays for a fixed number of ticks and is judged by what it did or
+# drew. repo-template's README.md, "Godot playtests", has the arguments and the format of a scenario.
+{%- set play = 'node scripts/playtest.mjs' %}
+{%- set engines = '["node", "' ~ engine ~ '"' ~ (', "dotnet"' if net else '') ~ ']' %}
+{%- for name, does in [
+  ('scene', 'Open a scene by its name, with empty saves; `--headless` plays it without a window'),
+  ('playtest', 'Play the scenarios of ' ~ in ~ 'tests/scenarios/, or those named, and check what they expect'),
+  ('inspect', 'Print the nodes of a scene or scenario, headless; `--node`, `--depth`, `--properties` and `--ticks` choose what'),
+  ('screenshot', 'Save a frame of a scene or scenario, the main scene by default'),
+  ('visual', 'Compare a frame with its approved reference, for each scenario with a `visual` or those named'),
+  ('bench', 'Measure frame times, memory and object counts of a scene or scenario'),
+] %}
+
+[tasks.{{ name }}]
+description = "{{ does }}"
+enable_tools = {{ engines }}
+depends = ["godot:import"]
+output = "interleave" # no task name before each line, so `--json` prints JSON
+run = "{{ play }} {{ name }} {{ at }} --"
+{%- endfor %}
+
+[tasks."visual:approve"]
+description = "Make the frame of the last `visual` run its reference"
+enable_tools = ["node", "{{ engine }}"]
+run = "{{ play }} approve {{ at }} --"
+
+[tasks."ci:godot-playtest"]
+description = "Every scenario of {{ in }}tests/scenarios/, headless"
+enable_tools = {{ engines }}
+depends = ["godot:import"]
+sources = {{ (reads + ['scripts/playtest.mjs']) | to_json }}
+run = "{{ play }} playtest {{ at }} -- --if-any"
+{%- endif %}
+
+[tasks.dev]
+description = "Run the game in a window"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+depends = ["godot:import"]
+run = "{{ script }} dev {{ at }}"
+
+[tasks.editor]
+description = "Open the project in Godot's editor"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+depends = ["godot:import"]
+run = "{{ script }} editor {{ at }}"
+
+# For editors and agents, which start them when they need them and end them by closing their input.
+# `raw` gives them the input. A raw task doesn't always get mise's SIGTERM, so the tasks above have no `raw`.
+[tasks.lsp]
+description = "The {{ 'C#' if net else 'GDScript' }} language server, on stdin and stdout"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+{%- if net %}
+tools = { "dotnet:csharp-ls" = "0.28.0" } # the newest for .NET 10
+{%- endif %}
+raw = true
+run = "{{ script }} lsp {{ at }}"
+
+[tasks.dap]
+description = "The {{ 'C#' if net else 'GDScript' }} debug adapter, on stdin and stdout"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+{%- if net %}
+tools = { "github:Samsung/netcoredbg" = "{{ netcoredbg }}" }
+{%- endif %}
+raw = true
+run = "{{ script }} dap {{ at }}"

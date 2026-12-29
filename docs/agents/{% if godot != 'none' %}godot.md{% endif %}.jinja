@@ -1,0 +1,47 @@
+# Godot
+
+{% set in = '' if godot_root == '.' else godot_root ~ '/' -%}
+The Godot project is in `{{ in or './' }}`, in {{ 'C#' if godot == 'dotnet' else 'GDScript' }}. Run Godot through these tasks, because
+Godot itself exits with 0 after most errors. The tasks fail on every error that it prints.
+
+| `mise run` | Does |
+|---|---|
+| `build` | {{ 'compiles the C# and imports' if godot == 'dotnet' else 'imports' }} the resources{{ ', if more than C# code changed' if godot == 'dotnet' else '' }}; the tasks that start Godot do it first when a file changed |
+| `test` | {{ 'runs the .NET test projects, without Godot' if godot == 'dotnet' else 'loads every file, then runs each function `test_*` in `' ~ in ~ 'tests/**/test_*.gd`; a failed `assert` fails the test' }} |
+| `smoke` | loads every script, scene and resource, then starts the main scene |
+| `lint`, `fmt` | {{ '`dotnet format`' if godot == 'dotnet' else 'gdlint and gdformat' }}, with the shared checks |
+| `export:debug` | exports a debug build for Linux to `.artifacts/godot/export/` |
+| `dev`, `editor` | open the game or the editor, and need a display; every other task runs headless |
+
+- For part of the tests, name it: `mise run test {{ 'tests/Rules.Tests' if godot == 'dotnet' else in ~ 'tests/test_points.gd::test_adds' }}`.
+- Read the full output of a run in `.artifacts/godot/logs/`. Each run of `test` and `smoke` starts with an empty `user://`.
+- Commit the `.uid` and `.import` files that `build` writes beside new files.
+- The version is pinned in `.config/mise/conf.d/with-godot.toml` and has to match `config/features` in
+  `{{ in }}project.godot`. Godot rewrites the project's files
+  when you open them in a new minor version, so move to one in a change of its own.
+{%- if godot == 'dotnet' %}
+- **Navigate** with your `lsp` tool: the server `csharp` starts at its first use.
+- **Debug** with your `debug` tool: after `mise run build`, launch with `adapter: godot` and
+  `program: .artifacts/godot/bin/godot`. Set breakpoints in the `.cs` files. The game runs headless.
+- Any other client starts the same two on stdin and stdout: `mise run --quiet lsp` and `mise run --quiet dap`.
+{%- else %}
+- **Navigate** with your `lsp` tool: the server `gdscript` starts at its first use.
+- **Debug** with your `debug` tool: launch with `adapter: godot` and `program: {{ in }}project.godot`. Set breakpoints
+  in the `.gd` files, on lines with a statement. The game runs headless.
+- Any other client starts the same two on stdin and stdout: `mise run --quiet lsp` and `mise run --quiet dap`.
+{%- endif %}
+{%- if godot_playtests %}
+
+## Reproduce and prove
+
+1. Write what should happen as a scenario, `{{ in }}tests/scenarios/<name>.json`: a scene, inputs at ticks and what to
+   expect. repo-template's README.md, "Godot playtests", has the format.
+2. `mise run playtest <name>` shows it failing. The output has the expected and the actual value, and the command to run
+   again.
+3. `mise run inspect <name> --properties position,text --ticks 30` shows the scene at a tick, and `mise run screenshot <name>`
+   saves a frame. Open the frame and look at it.
+4. After the fix, the same `playtest` passes. Attach its output, and the frame when the change is visible.
+
+`mise run visual <name>` compares a frame with its reference. When it fails, look at `frame.png` and `difference.png`. Run
+`mise run visual:approve <name>` only when the new frame is what the user asked for, and say so in the pull request.
+{%- endif %}

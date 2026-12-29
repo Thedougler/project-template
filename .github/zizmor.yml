@@ -1,0 +1,9 @@
+# zizmor's settings for `mise run ci:workflows`. Accept a finding here, with its reason:
+# https://docs.zizmor.sh/configuration/
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # The account's own reusable workflows are called at `main`, so one fix reaches every project.
+        "Thedougler/*": ref-pin
+        "*": hash-pin

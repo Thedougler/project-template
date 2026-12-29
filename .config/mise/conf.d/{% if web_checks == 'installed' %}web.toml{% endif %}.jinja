@@ -1,0 +1,18 @@
+# The JavaScript and TypeScript tools this project declares, at the versions it installed (scripts/declared-checks.sh).
+# They do nothing until it declares one. The Copier answer `web_checks` adds this file.
+[tasks."ci:web"]
+description = "ESLint, Biome and Prettier, where the project declares them"
+sources = [
+  "**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.cjs", "**/*.mjs", "**/*.cts", "**/*.mts", "**/*.css",
+  "**/*.svelte", "**/*.vue", "**/*.astro",
+  "**/package.json", "**/package-lock.json", "**/pnpm-lock.yaml", "**/yarn.lock", "**/bun.lock", "**/biome.json",
+  "**/biome.jsonc", "**/.prettierrc*", "**/.prettierignore", "scripts/declared-checks.sh",
+]
+depends = ["setup:deps"]
+vars = { system_packages = "apt:libatomic1" }
+run = "scripts/declared-checks.sh web check"
+
+[tasks."fmt:web"]
+description = "Fix what ESLint, Biome and Prettier can"
+depends = ["setup:deps"]
+run = "scripts/declared-checks.sh web fix"

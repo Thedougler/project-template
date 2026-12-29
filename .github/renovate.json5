@@ -1,0 +1,76 @@
+// Renovate: what is true of this repository alone. The rules that every project shares are the global configuration of the
+// homelab's Renovate, Thedougler/homelab-ops' .github/renovate-shared.json5, so this file extends nothing. Renovate opens
+// each update as a pull request.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  customManagers: [
+    {
+      // The tools that only some projects get, for Godot or GitHub, each with a comment that says where its versions are.
+      // Context7: /renovatebot/renovate, "customManagers regex matchStrings datasource"
+      customType: "regex",
+      managerFilePatterns: ["/with-(godot|github)\\.toml.*\\.jinja$/"],
+      matchStrings: [
+        "renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))? #\\}\\n\\{%- set \\w+ = '(?<currentValue>[^']+)'",
+      ],
+      extractVersionTemplate: "^v?(?<version>.+)$",
+    },
+    {
+      // The servers that .mcp.json starts through `mise exec <backend>:<owner>/<repository>[/<tool>]@<version>`.
+      // Context7: /renovatebot/renovate, "customManagers regex extractVersionTemplate"
+      customType: "regex",
+      managerFilePatterns: ["/^\\.mcp\\.json$/"],
+      matchStrings: ["mise exec (?:aqua|github):(?<depName>[^/@ ]+/[^/@ ]+)(?:/[^@ ]+)?@(?<currentValue>[0-9.]+) "],
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v?(?<version>.+)$",
+    },
+    {
+      // The Vale packages, each pinned by the URL of its release.
+      // Context7: /renovatebot/renovate, "customManagers.matchStringsStrategy any"
+      customType: "regex",
+      managerFilePatterns: ["/^\\.vale\\.ini$/"],
+      matchStrings: ["https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>[^/\\s]+)/"],
+      datasourceTemplate: "github-releases",
+    },
+  ],
+  packageRules: [
+    {
+      // The tools of the Godot profile. repo-template bumps those it chose, and Godot rewrites the files of a project that
+      // it opens in a new minor version, so its version moves only with the project's Copier answer `godot_version`.
+      matchRepositories: ["!Thedougler/repo-template"],
+      matchFileNames: ["**/with-godot.toml"],
+      enabled: false,
+    },
+    {
+      // New versions of these arrive with template updates. A project that wants its own updates deletes this rule.
+      matchRepositories: ["!Thedougler/repo-template"],
+      matchFileNames: ["**/template.toml", "**/with-github.toml"],
+      matchDepNames: ["go", "gh", "cli/cli", "/romaintb/fgj$/"],
+      enabled: false,
+    },
+    {
+      // The C# packages of Godot have its version.
+      matchPackageNames: ["Godot.NET.Sdk", "GodotSharp", "GodotSharpEditor"],
+      enabled: false,
+    },
+    {
+      // New versions of these servers arrive with template updates. A project that wants its own updates deletes this rule.
+      matchRepositories: ["!Thedougler/repo-template"],
+      matchFileNames: [".mcp.json"],
+      matchPackageNames: ["grafana/mcp-grafana", "controlplaneio-fluxcd/flux-operator"],
+      enabled: false,
+    },
+    {
+      // New versions of this action arrive with template updates. A project that wants its own updates deletes this rule.
+      matchRepositories: ["!Thedougler/repo-template"],
+      matchFileNames: [".forgejo/workflows/ci.yml"],
+      matchPackageNames: ["actions/checkout"],
+      enabled: false,
+    },
+    {
+      // New versions of the packages arrive with template updates. A project that wants its own updates deletes this rule.
+      matchRepositories: ["!Thedougler/repo-template"],
+      matchFileNames: [".vale.ini"],
+      enabled: false,
+    },
+  ],
+}

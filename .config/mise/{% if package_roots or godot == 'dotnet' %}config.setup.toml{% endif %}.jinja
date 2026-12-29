@@ -1,0 +1,31 @@
+# The dependencies of the packages below the root, which `mise run setup:deps` installs beside mise.setup.toml's. Copier
+# found their lockfiles when the project took the template (answer `package_roots`). Each runs again only when its files
+# change.
+# Context7: /jdx/mise, "deps custom providers dir"
+{%- set installs = {
+  'uv': ('uv.lock', 'pyproject.toml', '.venv', 'uv sync --locked'),
+  'poetry': ('poetry.lock', 'pyproject.toml', '.venv', 'POETRY_VIRTUALENVS_IN_PROJECT=true poetry install'),
+  'npm': ('package-lock.json', 'package.json', 'node_modules', 'npm ci'),
+  'pnpm': ('pnpm-lock.yaml', 'package.json', 'node_modules', 'pnpm install --frozen-lockfile'),
+  'yarn': ('yarn.lock', 'package.json', 'node_modules', 'yarn install'),
+  'bun': ('bun.lock', 'package.json', 'node_modules', 'bun install --frozen-lockfile'),
+} %}
+{%- for root in package_roots %}
+{%- set lock, manifest, output, run = installs[root.tool] %}
+
+[deps.{{ (root.dir ~ ':' ~ root.tool) | to_json }}]
+dir = {{ root.dir | to_json }}
+sources = ["{{ lock }}", "{{ manifest }}"]
+outputs = ["{{ output }}"]
+run = "{{ run }}"
+{%- endfor %}
+{%- if godot == 'dotnet' %}
+{%- set in = '' if godot_root == '.' else godot_root ~ '/' %}
+
+# The NuGet packages of every solution, the Godot project and the test projects, after mise.setup.toml's of the root.
+[deps."godot:dotnet"]
+depends = ["dotnet"]
+sources = ["**/*.csproj", "**/*.sln", "**/*.slnx", "**/Directory.*.props", "**/Directory.*.targets", "**/packages.lock.json", "**/[Nn]u[Gg]et.[Cc]onfig", "global.json", "scripts/godot.mjs"]
+outputs = ["{{ in }}.godot/mono/temp/obj/project.assets.json"]
+run = "node scripts/godot.mjs restore --root {{ godot_root }}"
+{%- endif %}

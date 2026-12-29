@@ -1,0 +1,64 @@
+# The Git hooks. `mise run setup` installs them, and so does the start of an omp or Claude Code session.
+#
+# At a commit: quick checks of the staged files, and of all workflows when one is staged. At a push: every check of `mise run lint` that the pushed commits touch
+# (scripts/pre-push/lint.sh). CI runs the rest. To commit past a check once: `LEFTHOOK_EXCLUDE=<job> git commit`.
+# Context7: /evilmartians/lefthook, "jobs group", "stage_fixed", "skip merge", "skip_lfs" and "use_stdin"; /jdx/mise, "run --affected"
+lefthook: mise exec lefthook@2.3.3 -- lefthook
+
+source_dir: scripts
+
+# scripts/pre-push/lfs.sh uploads what is in Git LFS. lefthook would also do it, with whatever git-lfs is on the PATH.
+skip_lfs: true
+
+# Each job calls the task that CI and people run. CHECK_STAGED makes a task that judges each file alone
+# read only the staged ones (scripts/changed-files.sh). A merge brings in files that were checked on their own branch.
+pre-commit:
+  parallel: true
+  jobs:
+    # What a commit holds stays in the history, so this can't wait for the push.
+    # Context7: /gitleaks/gitleaks, "git --pre-commit --staged"
+    - name: secrets
+      run: mise run --quiet ci:secrets -- --pre-commit --staged
+    - name: conflicts
+      run: mise run --quiet ci:conflicts -- {staged_files}
+      fail_text: Resolve the conflict markers listed above.
+    - name: shell
+      skip: merge
+      env:
+        CHECK_STAGED: "true"
+      run: mise run --quiet ci:shell
+    # All of them, because one workflow can call another.
+    - name: workflows
+      skip: merge
+      glob: ".{github,forgejo}/*.{yml,yaml}"
+      run: mise run --quiet ci:workflows
+    # In this order, so that the prose check reads the repaired file.
+    - name: docs
+      skip: merge
+      glob: "*.md"
+      group:
+        piped: true
+        jobs:
+          - name: markdown
+            env:
+              CHECK_STAGED: "true"
+            run: mise run --quiet fmt:markdown
+            stage_fixed: true
+          - name: prose
+            env:
+              CHECK_STAGED: "true"
+            run: mise run --quiet ci:prose -- --minAlertLevel=error
+
+# A script job, because lefthook skips a `run` job when the checked-out branch has nothing to push.
+pre-push:
+  jobs:
+    - name: lint
+      script: lint.sh
+      runner: bash
+      use_stdin: true
+    - name: lfs
+      only:
+        - run: git config filter.lfs.process
+      script: lfs.sh
+      runner: bash
+      use_stdin: true

@@ -1,0 +1,150 @@
+{#- What a project's agents read first. AGENTS.md beside this file is about this repository alone, and Copier leaves it out.
+    Context7: /copier-org/copier, "templates_suffix file next to one without it" -#}
+# AGENTS.md
+
+**Velocity over ceremony, automation over manual.** Take the shortest path to a working result, and automate any step
+you would repeat by hand. When the dev container is slow or lacks something, improve it without being asked, and keep
+working while it builds.
+
+## Make this repository your own
+
+This repository started from `Thedougler/repo-template`, and its own needs come first. Change, replace or delete any
+file, task, check or instruction that came with it, this file included, when that suits the project better. Nothing has
+to match the template, and template updates keep your edits. When something else calls what you change, such as CI, a hook
+or a check, update that in the same change.
+
+## Project overview
+
+Replace this section when the project starts. In a few lines, say who uses the project, what task they do with it, and
+what they can observe when it has worked. For example:
+
+> A shop owner exports the day's orders. It has worked when the file opens in their spreadsheet with one row for each
+> order.
+
+## Development commands
+
+```sh
+mise run setup   # tools, dependencies and agent skills; `scripts/setup.sh` where mise is missing
+mise run ci      # every check; `mise run ci:<name>` runs one
+```
+
+## Mandatory Dependency Acquisition
+
+You are explicitly authorized and expected to install missing
+development tools, packages, libraries, and dependencies autonomously
+within your environment's permissions.
+
+When a suitable industry-standard tool is missing:
+
+1. Identify the appropriate package manager.
+2. Install the tool.
+3. Verify the installation.
+4. Resume the original task using the tool.
+
+You MUST attempt installation before implementing a workaround,
+substituting an inferior tool, or recreating existing functionality.
+
+A missing dependency is a routine environment setup task.
+
+Prefer established solutions over custom implementations.
+Prefer package managers over manual installation.
+Prefer reproducible installations over environment-specific fixes.
+
+Do not ask the user to install dependencies you can install yourself.
+
+If installation fails, diagnose and resolve the failure. Introduce
+a custom alternative only when established solutions are demonstrably
+unsuitable or genuinely unavailable.
+
+## The standard tasks
+
+A project starts with `mise run setup`, `build`, `lint`, `test`, `fmt` and `ci`, and `dev` where there is something to run.
+CI, image builds, hooks and the software factory call the same names, so put a new command in its task, then call the
+task. The [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#the-standard-tasks)
+says how to extend one.
+
+Use the project's tasks before you write a command of your own:
+
+- `mise tasks` lists them, and `mise run <task> --help` shows what one accepts.
+- For part of the tests, pass the target: `mise run test packages/cart`. If the output shows that everything ran, the
+  task ignores its arguments. Fix the task.
+- For several checks, use one command: `mise run ci:test packages/cart ::: ci:lint`.
+- To try something once, use the project's tools: `mise exec -- <command>`.
+- When you repeat a command, make it a task. When only its target changes, give the task an argument, as the
+  [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#run-part-of-the-checks)
+  shows. The skill `project-commands` says more, where you have it.
+
+In a Coder workspace, the dev container, a factory run or a Claude Code cloud session, setup has already run. When
+something is missing, [declare it](https://git.nickdavenock.pro/Thedougler/repo-template#setup), so that `mise run setup`
+installs it everywhere.
+
+Each check is a `ci:<name>` task, in `mise.toml` or, for those that came with the template, `.config/mise/conf.d/`. CI runs
+{% if forge == 'forgejo' -%}
+every check, and the pre-push hook those of `mise run lint` that a change touches, so give each one:
+{%- else -%}
+only the checks a change touches, so give each one:
+{%- endif %}
+
+- `sources`: every file it reads. A missing source is a check that silently does not run. A source that starts with a
+  wildcard, such as `**/*.ts`, stops at documents and agent files: when the check reads those, name `docs/**`,
+  `.omp/**`, `.github/**` or `**/*.md` too.
+- `enable_tools`: the tools from `[tools]` it runs with, or `[]` for none, so that CI installs no others. Give it to the
+  tasks in its `depends` as well.
+- `vars = { system_packages = "apt:libpq-dev" }`: the same for the packages from `[bootstrap.packages]`, separated by
+  spaces, or `""` for none. Give it to the tasks in its `depends` too.
+
+Editing a check's task or the version of its tool also runs it; editing a comment in `mise.toml` runs none of the
+project's own checks.
+
+## The standard layout
+
+Documents go in `docs/`, decisions in `docs/adr/`, skills in `.agents/skills/`, code in `src/` or `packages/<name>/`,
+tests in `tests/` (slow ones in `tests/e2e/`) and scripts in `scripts/`. `ci:layout` fails on a misplaced file and names
+its place. For any other kind of file, see the
+[whole table](https://git.nickdavenock.pro/Thedougler/repo-template#the-standard-layout). When another layout suits the
+project better, change `scripts/check-layout.sh` and this section to match it.
+
+## Verification
+
+- The evidence for a change is a pass from each `ci:<name>` check whose `sources` cover the files you changed. Run each
+  one once, and again only when its inputs changed or it failed. CI runs the rest. `mise tasks info ci:<name>` shows a
+  check's `sources`.
+- When a change alters behavior that no check covers, or is risky, do what the user would do (run the command, send the
+  request) and report what you observed. For a bug, show the steps that failed before and work now.
+- In a project with a UI, the evidence also includes a screenshot of the rendered result.
+- Do what was asked. List other work worth doing at the end, and leave it.
+
+This project's own checks go below this line.
+
+## Delivery
+
+{% if forge == 'forgejo' -%}
+This project is on Forgejo. Take each command for an issue or a pull request from `docs/agents/issue-tracker.md`: `fgj` has
+the commands of `gh`, which reaches GitHub alone, where an old copy of this project can still exist.
+
+{% endif -%}
+@docs/agents/software-factory.md
+
+## Agent skills
+
+### Issue tracker
+
+{% if forge == 'forgejo' -%}
+Issues live in this repository on Forgejo (`fgj` CLI). See `docs/agents/issue-tracker.md`.
+{%- else -%}
+Issues live in GitHub Issues on this repository (`gh` CLI). See `docs/agents/issue-tracker.md`.
+{%- endif %}
+
+### Triage labels
+
+The skills' five triage roles are labels of the same name. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Take a term from the glossary (through root `GLOSSARY-MAP.md` if there is one, else root `GLOSSARY.md`), then from the
+code, tests and docs. Decisions are in `docs/adr/`. Any of these files can be absent. See `docs/agents/domain.md`.
+{% if godot != 'none' %}
+## Godot
+
+@docs/agents/godot.md
+{% endif -%}

@@ -1,0 +1,33 @@
+# What this project's own files need and mise.toml doesn't pin: Copier found it when the project took the template
+# (answer `toolchain`). A pin in mise.toml wins over one here. Renovate bumps these.
+# Context7: /jdx/mise, "read_file" and "idiomatic version files package.json"
+[tools]
+{%- if '.nvmrc' in toolchain or '.node-version' in toolchain %}
+node = "{% raw %}{{ read_file(path=config_root ~ '/{% endraw %}{{ '.nvmrc' if '.nvmrc' in toolchain else '.node-version' }}{% raw %}') | trim | replace(from='lts/*', to='lts') }}{% endraw %}"
+{%- endif %}
+{%- if '.python-version' in toolchain %}
+python = "{% raw %}{{ read_file(path=config_root ~ '/.python-version') | trim }}{% endraw %}"
+{%- elif 'python' in toolchain %}
+python = "3.15.3"
+{%- endif %}
+{%- if 'uv' in toolchain %}
+uv = "0.14.0"
+{%- endif %}
+{%- if 'poetry' in toolchain %}
+"pipx:poetry" = "2.5.3"
+{%- endif %}
+{%- if 'pnpm' in toolchain %}
+pnpm = "12.30.1"
+{%- endif %}
+{%- if 'yarn' in toolchain %}
+yarn = "4.19.0"
+{%- endif %}
+{%- if 'bun' in toolchain %}
+bun = "1.5.0"
+{%- endif %}
+{%- if 'packageManager' in toolchain %}
+
+# The version package.json's `packageManager` names.
+[settings]
+idiomatic_version_file_enable_tools = ["npm", "pnpm", "yarn", "bun"{% if godot == 'dotnet' and dotnet_sdk == 'global.json' %}, "dotnet"{% endif %}]
+{%- endif %}

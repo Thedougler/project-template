@@ -1,0 +1,26 @@
+// The dev container: what a Coder workspace of this repository runs in, for people and for the software
+// factory's implement runs, and what VS Code's Dev Containers opens on your own machine.
+// Coder builds it with envbuilder, which ignores some fields (mounts, forwardPorts, init, dockerComposeFile):
+// https://github.com/coder/envbuilder/blob/v1.3.0/docs/devcontainer-spec-support.md
+// Context7: /coder/envbuilder, "devcontainer spec support"
+{
+  "name": "${localWorkspaceFolderBasename}",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "vscode",
+  // The checkout as `main` has it, then the project's dependencies and any tool that mise.toml changed since the image was
+  // built. A branch with commits of its own stays as it is, and so does a checkout that GitHub gives no access to. Coder
+  // runs it at every start.
+  "postCreateCommand": "GIT_TERMINAL_PROMPT=0 git pull --ff-only origin main || echo 'The checkout stays as it is: main was not pulled'; mise run setup",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // From Open VSX. Every Coder workspace has the language-agnostic ones already. This project's own go above this
+        // comment, so that a template update can change the ones below without a conflict.
+        "hverlin.mise-vscode"
+      ]
+    }
+  }
+}

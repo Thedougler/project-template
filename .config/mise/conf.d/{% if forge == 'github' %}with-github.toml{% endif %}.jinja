@@ -1,0 +1,6 @@
+# GitHub's command for issues and pull requests (docs/agents/issue-tracker.md), for a project on GitHub.
+{#- Renovate bumps it here (.github/renovate.json5), and each project takes it with a template update. #}
+{#- renovate: datasource=github-releases depName=cli/cli #}
+{%- set gh = '2.108.0' %}
+[tools]
+gh = "{{ gh }}"

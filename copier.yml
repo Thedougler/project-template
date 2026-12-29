@@ -1,0 +1,259 @@
+# How a project takes this repository's files and follows their changes (README.md, "Start a project"). Copier merges
+# each release into the project's copy; Renovate opens the pull request.
+# The answers a project doesn't give come from its files. `_copier_conf.dst_path` is the project itself on a copy and on
+# an update, so a new question is answered from the project too. A project with a mise.toml has its own tools and tasks.
+# Context7: /copier-org/copier, "exclude skip_if_exists", "external_data", "computed values when: false"
+_min_copier_version: "9.19.0"
+_external_data:
+  package: package.json
+
+scope:
+  type: str
+  default: all
+  help: Which of the template's files does this project take?
+  choices:
+    All of them: all
+    Only the agent guide (docs/agents/software-factory.md), for a project with its own CI and tasks: guides
+
+# A project with an answers file and no .forgejo/ is from before this question, when every project was on GitHub.
+forge:
+  type: str
+  when: "{{ scope == 'all' }}"
+  default: |-
+    {%- set at = _copier_conf.dst_path ~ '/' -%}
+    {%- if (at ~ _copier_conf.answers_file) | fileglob and not (at ~ '.forgejo/*') | fileglob + (at ~ '.forgejo/*/*') | fileglob -%}github
+    {%- else -%}forgejo
+    {%- endif -%}
+  help: Where does this project's repository live? (decides its CI workflows and what its agents read about issues)
+  choices:
+    The homelab's private Forgejo: forgejo
+    GitHub: github
+
+# homelab-ops reads this answer in the project's .copier-answers.yml (its docs/services/factory.md, "Repositories").
+factory:
+  type: bool
+  default: true
+  help: Should the software factory work in this project? (yes adds it once; after that, Home Assistant's Software factory dashboard decides)
+
+image:
+  type: bool
+  default: false
+  help: Does this project build a container image for the homelab? (adds a Dockerfile and image.yml)
+
+deploy:
+  type: bool
+  default: false
+  when: "{{ image }}"
+  help: Should the homelab run this image? (its first release files one issue in homelab-ops)
+
+# Nick's new projects are private, so they get the search tools by default. A public project answers no, because the file
+# holds an internal URL. An update keeps the recorded answer.
+private:
+  type: bool
+  default: true
+  help: Is this project's repository private? Answer no for a public one. (yes adds .mcp.json, the MCP servers of Nick's projects and homelab, one at an internal URL)
+
+python_checks:
+  type: str
+  default: "{{ 'project' if (_copier_conf.dst_path ~ '/mise.toml') | fileglob else 'installed' }}"
+  help: Which Python linter and formatter should the checks run?
+  choices:
+    The ones the project declares, at its own versions: installed
+    "Starter: Ruff, linter and formatter": ruff
+    "Starter: Black, formatter only": black
+    None, the project has its own checks: project
+
+web_checks:
+  type: str
+  default: "{{ 'project' if (_copier_conf.dst_path ~ '/mise.toml') | fileglob else 'installed' }}"
+  help: Which JavaScript and TypeScript linter and formatter should the checks run?
+  choices:
+    The ones the project declares, at its own versions: installed
+    "Starter: Biome, linter and formatter for JavaScript and TypeScript": biome
+    "Starter: ESLint, linter for JavaScript only": eslint
+    None, the project has its own checks: project
+
+# Every Godot project below the root. An addon can bring its own, such as a demo.
+godot_projects:
+  type: yaml
+  when: false
+  default: |-
+    {%- set at = _copier_conf.dst_path ~ '/' -%}
+    {%- set found = [] -%}
+    {%- for depth in ['', '*/', '*/*/', '*/*/*/'] -%}
+    {%- for path in (at ~ depth ~ 'project.godot') | fileglob | sort -%}
+    {%- set root = (path | dirname)[at | length:] or '.' -%}
+    {%- if 'addons' not in root.split('/') and 'node_modules' not in root.split('/') -%}
+    {%- set _ = found.append(root) -%}
+    {%- endif -%}
+    {%- endfor -%}
+    {%- endfor -%}
+    {{ found | to_json }}
+
+# Copier shows a template which files there are and not what is in them, so the version isn't read from project.godot.
+# scripts/godot.mjs compares the two before anything opens the project.
+godot:
+  type: str
+  default: |-
+    {%- if scope == 'guides' or (_copier_conf.dst_path ~ '/mise.toml') | fileglob or godot_projects | length != 1 -%}none
+    {%- elif (_copier_conf.dst_path ~ '/' ~ godot_projects[0] ~ '/*.csproj') | fileglob -%}dotnet
+    {%- else -%}gdscript
+    {%- endif -%}
+  help: Does this project have a Godot 4 game whose setup, checks and export the template should provide?
+  choices:
+    "No": none
+    "Yes, in GDScript": gdscript
+    "Yes, in C#, with Godot's .NET build": dotnet
+
+godot_root:
+  type: str
+  when: "{{ godot != 'none' }}"
+  default: "{{ godot_projects[0] if godot_projects | length == 1 else '' }}"
+  help: Which folder has the game's project.godot? (. for the root)
+  validator: "{% if not godot_root or godot_root.startswith('/') or godot_root.endswith('/') %}Name the folder of project.godot, such as game{% endif %}"
+
+godot_version:
+  type: str
+  when: "{{ godot != 'none' }}"
+  default: 4.8-stable
+  help: Which exact Godot version does the game use? (of the minor version in project.godot)
+  validator: "{% if not godot_version | regex_search('^4[.][0-9]+([.][0-9]+)?-[a-z]+[0-9]*$') %}Name a release of Godot 4, such as 4.8-stable or 4.7.2-stable{% endif %}"
+
+godot_playtests:
+  type: bool
+  when: "{{ godot != 'none' }}"
+  default: false
+  help: Should agents play, inspect and photograph the game's scenes? (tasks, and a virtual display)
+
+dotnet_sdk:
+  type: str
+  when: "{{ godot == 'dotnet' }}"
+  default: "{{ 'global.json' if (_copier_conf.dst_path ~ '/global.json') | fileglob else '10.0.405' }}"
+  help: Which .NET SDK does the game use? (global.json for the version in that file)
+
+package_roots:
+  type: yaml
+  multiline: true
+  help: Packages below the root whose dependencies `mise run setup` installs (found by their lockfiles)
+  default: |-
+    {%- set at = _copier_conf.dst_path ~ '/' -%}
+    {%- set found = [] -%}
+    {%- if not (at ~ 'mise.toml') | fileglob -%}
+    {%- for tool, lock in {'uv': 'uv.lock', 'poetry': 'poetry.lock', 'npm': 'package-lock.json', 'pnpm': 'pnpm-lock.yaml', 'yarn': 'yarn.lock', 'bun': 'bun.lock'}.items() -%}
+    {%- for depth in ['*/', '*/*/', '*/*/*/'] -%}
+    {%- for path in (at ~ depth ~ lock) | fileglob | sort if 'node_modules/' not in path -%}
+    {%- set _ = found.append({'dir': (path | dirname)[at | length:], 'tool': tool}) -%}
+    {%- endfor -%}
+    {%- endfor -%}
+    {%- endfor -%}
+    {%- endif -%}
+    {{ found | to_json }}
+
+toolchain:
+  type: str
+  multiselect: true
+  help: Runtimes and package managers the project's files need and its mise.toml doesn't pin
+  choices: [.nvmrc, .node-version, .python-version, python, uv, poetry, packageManager, pnpm, yarn, bun]
+  default: |-
+    {%- set at = _copier_conf.dst_path ~ '/' -%}
+    {%- set found = [] -%}
+    {%- if not (at ~ 'mise.toml') | fileglob -%}
+    {%- for file in ['.nvmrc', '.node-version', '.python-version'] if (at ~ file) | fileglob -%}
+    {%- set _ = found.append(file) -%}
+    {%- endfor -%}
+    {%- set nested = package_roots | map(attribute='tool') | list -%}
+    {%- if (at ~ 'requirements.txt') | fileglob or (at ~ 'poetry.lock') | fileglob or 'poetry' in nested -%}
+    {%- set _ = found.append('python') -%}
+    {%- endif -%}
+    {%- set declared = _external_data.package.packageManager | default('', true) if (at ~ 'package.json') | fileglob else '' -%}
+    {%- if declared -%}{%- set _ = found.append('packageManager') -%}{%- endif -%}
+    {%- for tool, lock in {'uv': 'uv.lock', 'poetry': 'poetry.lock', 'pnpm': 'pnpm-lock.yaml', 'yarn': 'yarn.lock', 'bun': 'bun.lock'}.items() -%}
+    {%- if ((at ~ lock) | fileglob or tool in nested) and not (declared and declared.startswith(tool ~ '@')) -%}
+    {%- set _ = found.append(tool) -%}
+    {%- endif -%}
+    {%- endfor -%}
+    {%- endif -%}
+    {{ found | to_json }}
+
+# A starter's config stays out where the project has one under another name, which it would override.
+own_ruff_config:
+  type: bool
+  when: false
+  default: "{{ ((_copier_conf.dst_path ~ '/pyproject.toml') | fileglob + (_copier_conf.dst_path ~ '/.ruff.toml') | fileglob) | length > 0 }}"
+own_biome_config:
+  type: bool
+  when: false
+  default: "{{ (_copier_conf.dst_path ~ '/biome.jsonc') | fileglob | length > 0 }}"
+own_eslint_config:
+  type: bool
+  when: false
+  default: "{{ (_copier_conf.dst_path ~ '/eslint.config.*') | fileglob | length > 0 }}"
+
+# What serves this repository alone, and with the scope `guides`, everything but the guides and the answers file. A
+# folder has to be let back in before a file in it can be.
+# Context7: /copier-org/copier, "conditional _exclude block"
+_exclude:
+  - |
+    {% if scope == 'guides' %}
+    /**
+    !/{{ _copier_conf.answers_file }}
+    !/docs
+    /docs/**
+    !/docs/agents
+    /docs/agents/**
+    !/docs/agents/software-factory.md
+    {% endif %}
+  # Forgejo reads the issue forms and the pull request template in .github/ too.
+  - "{% if forge == 'forgejo' %}/.github/workflows{% else %}/.forgejo{% endif %}"
+  # The job that makes the releases works in private repositories only. A project gets the `.jinja` of each file: the one
+  # beside it, without the suffix, is this repository's own, and Copier leaves it out.
+  # Context7: /copier-org/copier, "templates_suffix file next to one without it"
+  - |
+    {% if not private %}
+    /.mcp.json
+    /release-please-config.json
+    /.release-please-manifest.json
+    {% endif %}
+  - |
+    {% if godot == 'none' %}
+    /scripts/godot.mjs
+    /scripts/godot
+    /.vscode
+    {% endif %}
+  - |
+    {% if godot == 'none' or not godot_playtests %}
+    /scripts/playtest.mjs
+    /scripts/godot/playtest.gd
+    {% endif %}
+  - .git
+  - .DS_Store
+  - /copier.yml
+  - /CHANGELOG.md
+  # The licence of this repository's public copy. A project chooses its own.
+  - /LICENSE
+  - /shared
+  - /.github/actionlint.yaml
+  - /.forgejo/workflows/shared.yml
+  - /.forgejo/workflows/e2e.yml
+  - /.config/mise/conf.d/repo-template.toml
+  - /.github/workflows/project-ci.yml
+
+# Copied once, never updated. A project can change every other file too: an update merges the template's changes and keeps
+# the project's edits and deletions.
+_skip_if_exists:
+  - /README.md
+  - /GLOSSARY.md
+  - /.vale/styles/config/vocabularies/Project
+  - /.release-please-manifest.json
+  - /mise.toml
+  - /Dockerfile
+  - /.gitignore
+  - /ruff.toml
+  - /biome.json
+  - /eslint.config.mjs
+  - "{% if godot != 'none' %}/{{ '' if godot_root == '.' else godot_root ~ '/' }}export_presets.cfg{% endif %}"
+  - /.vscode/settings.json
+  - /.vscode/launch.json
+  - /.vscode/tasks.json
+  - /.omp/lsp.json
+  - /.omp/dap.json

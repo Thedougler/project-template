@@ -1,0 +1,9 @@
+[tasks."ci:eslint"]
+description = "Lint the JavaScript files in Git with ESLint"
+sources = ["**/*.js", "**/*.mjs", "**/*.cjs", "eslint.config.mjs", ".config/mise/conf.d/eslint.toml", ".config/mise/conf.d/template.toml"]
+enable_tools = ["node"]
+vars = { system_packages = "apt:libatomic1" }
+tools = { "npm:eslint" = "10.17.0" }
+run = [
+  "git ls-files -z '*.js' '*.mjs' '*.cjs' | xargs -0 -r eslint --no-warn-ignored --",
+]

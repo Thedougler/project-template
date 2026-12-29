@@ -1,0 +1,15 @@
+{% include '.gitignore' -%}
+{% if godot != 'none' %}
+# Godot. Its .uid and .import files belong in Git.
+.godot/
+.artifacts/
+*.translation
+{%- if godot == 'dotnet' %}
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+{%- endif %}
+{% endif -%}

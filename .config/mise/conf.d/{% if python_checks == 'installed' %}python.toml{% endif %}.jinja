@@ -1,0 +1,16 @@
+# The Python tools this project declares, at the versions it installed (scripts/declared-checks.sh). They do nothing
+# until it declares one. The Copier answer `python_checks` adds this file.
+[tasks."ci:python"]
+description = "Ruff and Black, where the project declares them"
+sources = [
+  "**/*.py", "**/*.pyi", "**/*.ipynb", "**/pyproject.toml", "**/ruff.toml", "**/.ruff.toml", "**/requirements*.txt", "**/uv.lock",
+  "**/poetry.lock", "scripts/declared-checks.sh",
+]
+depends = ["setup:deps"]
+vars = { system_packages = "" }
+run = "scripts/declared-checks.sh python check"
+
+[tasks."fmt:python"]
+description = "Fix what Ruff and Black can"
+depends = ["setup:deps"]
+run = "scripts/declared-checks.sh python fix"

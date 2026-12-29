@@ -1,0 +1,3 @@
+{%- set extension = {'gdscript': 'geequlim.godot-tools', 'dotnet': 'muhammad-sammy.csharp'}[godot] | default('') %}
+{%- set shared %}{% include '.devcontainer/devcontainer.json' %}{% endset %}
+{{- shared | replace('"hverlin.mise-vscode"', '"' ~ extension ~ '",\n        "hverlin.mise-vscode"') if extension else shared -}}
