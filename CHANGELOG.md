@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.7.1...2.7.2) (2026-12-30)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency controlplaneio-fluxcd/flux-operator to v0.66.0 ([#53](https://git.nickdavenock.pro/Thedougler/repo-template/issues/53)) ([82178ed](https://git.nickdavenock.pro/Thedougler/repo-template/commit/82178ed95e243d28e51db5fc726f06502e548c7a))
+
 ## [2.7.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.7.0...2.7.1) (2026-12-30)
 
 
