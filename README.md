@@ -49,6 +49,7 @@ Answer `github` when the project:
 | Images | none. homelab-ops' [`image-builds`](https://github.com/Thedougler/homelab-ops/blob/main/docs/services/image-automation.md#images-on-forgejo) builds an app's image | `devcontainer.yml`, and with the answer `image`, `image.yml` |
 | [Releases](#releases) | a version tag, a release and a changelog. An image has only its `main-*` tags | the same, and the version as a tag on the project's image |
 | Issues for agents | [`fgj`](https://codeberg.org/romaintb/fgj), Forgejo's counterpart of `gh` | `gh` |
+| [Parent issues](#parent-issues) | `.forgejo/workflows/close-parents.yml` closes them | the software factory closes them |
 
 Both have the issue forms, the pull request template and Renovate's config in `.github/`, where Forgejo reads them too.
 The rest of this page describes a project on GitHub where the two differ.
@@ -657,6 +658,24 @@ treats a criterion without evidence as a finding. You can still open a blank iss
 
 A repository on GitHub without its own templates gets these from the public
 [Thedougler/.github](https://github.com/Thedougler/.github). [Publish a change there](#change-ci-for-every-project) by hand.
+
+## Parent issues
+
+On Forgejo, a parent is an issue with the label `umbrella` that depends on each of its children.
+`.forgejo/workflows/close-parents.yml` closes it when both of these are true:
+
+- Every issue that it depends on is closed.
+- Every checkbox in its body is ticked. A section such as **Acceptance criteria** or **Done when** needs checkboxes: the
+  workflow doesn't close a parent that has only plain text or bullets there.
+
+The workflow runs when an issue closes and when a parent is edited. If the last child closes while criteria are unmet, it
+comments on the parent with what is left. Tick those boxes, and the parent closes. A parent that closes this way can close
+its own parent too.
+
+An issue without the label never closes this way, because it only waits for the issues that it depends on. The workflow
+can't write to another repository, so a parent whose last child is in one closes at its next edit.
+
+To turn this off in a project, delete the workflow. Template updates keep it deleted.
 
 ## MCP servers
 

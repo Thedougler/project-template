@@ -204,7 +204,13 @@ _exclude:
     !/docs/agents/software-factory.md
     {% endif %}
   # Forgejo reads the issue forms and the pull request template in .github/ too.
-  - "{% if forge == 'forgejo' %}/.github/workflows{% else %}/.forgejo{% endif %}"
+  - |
+    {% if forge == 'forgejo' %}
+    /.github/workflows
+    {% else %}
+    /.forgejo
+    /scripts/close-parents.mjs
+    {% endif %}
   # The job that makes the releases works in private repositories only. A project gets the `.jinja` of each file: the one
   # beside it, without the suffix, is this repository's own, and Copier leaves it out.
   # Context7: /copier-org/copier, "templates_suffix file next to one without it"

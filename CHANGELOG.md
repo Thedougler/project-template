@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.6.1...2.7.0) (2026-12-30)
+
+
+### Features
+
+* close a parent issue when its children are closed and its criteria are met ([#41](https://git.nickdavenock.pro/Thedougler/repo-template/issues/41)) ([9eec3ce](https://git.nickdavenock.pro/Thedougler/repo-template/commit/9eec3cefe23ecbb6bb059c5c6e72f99aeb365ad2))
+
 ## [2.6.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.6.0...2.6.1) (2026-12-29)
 
 

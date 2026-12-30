@@ -8,8 +8,8 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 top=$PWD stack=$1 mode=$2 failed=0
-# The template's files in these languages: a project's style is not their style.
-shared=(.omp/extensions/vale.js .omp/hooks/pre/session-start.js 'scripts/godot.*' 'scripts/playtest.*')
+# The template's files in these languages: a project's style is not their style. Those that only some projects get end in `.*`.
+shared=(.omp/extensions/vale.js .omp/hooks/pre/session-start.js 'scripts/close-parents.*' 'scripts/godot.*' 'scripts/playtest.*')
 
 case $stack in
   python)

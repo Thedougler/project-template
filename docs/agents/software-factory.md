@@ -24,7 +24,7 @@ Give an issue exactly one state label when you open it. The queues read only tha
 | `needs-triage` | It still needs investigation. |
 | `needs-info` | Only Nick can answer what is open. Ask it in the issue. |
 | `ready-for-human` | It needs Nick's hands or his accounts. |
-| `umbrella` | It only groups sub-issues. It closes with the last one. |
+| `umbrella` | It only groups sub-issues. It closes with the last one, once its own acceptance criteria are ticked. |
 | `wontfix` | It won't be done. |
 
 Add each of these labels that applies:
