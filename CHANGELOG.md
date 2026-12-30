@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.7.0...2.7.1) (2026-12-30)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency jdx/mise to v2026.12.22 ([#50](https://git.nickdavenock.pro/Thedougler/repo-template/issues/50)) ([20eef4f](https://git.nickdavenock.pro/Thedougler/repo-template/commit/20eef4fe6322ebb4fdb39ab0d869411c684ff403))
+
 ## [2.7.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.6.1...2.7.0) (2026-12-30)
 
 
