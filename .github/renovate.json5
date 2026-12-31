@@ -41,10 +41,11 @@
       enabled: false,
     },
     {
-      // New versions of these arrive with template updates. A project that wants its own updates deletes this rule.
+      // New versions of every tool in the template's own files arrive with template updates. One that a project takes by
+      // itself conflicts with the next update, and Renovate then can't open it. A project that wants its own updates deletes
+      // this rule.
       matchRepositories: ["!Thedougler/repo-template"],
       matchFileNames: ["**/template.toml", "**/with-github.toml"],
-      matchDepNames: ["go", "gh", "cli/cli", "/romaintb/fgj$/"],
       enabled: false,
     },
     {

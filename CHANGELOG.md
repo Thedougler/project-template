@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.15.1...2.15.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **renovate:** let the tools of the template's files change through the template alone ([#115](https://git.nickdavenock.pro/Thedougler/repo-template/issues/115)) ([b4e0733](https://git.nickdavenock.pro/Thedougler/repo-template/commit/b4e0733025d329d1f32b53cd80221decea07b474))
+
 ## [2.15.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.15.0...2.15.1) (2026-12-31)
 
 
