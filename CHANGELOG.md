@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.15.0...2.15.1) (2026-12-31)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency npm:skills to v1.13.1 ([#27](https://git.nickdavenock.pro/Thedougler/repo-template/issues/27)) ([ad12994](https://git.nickdavenock.pro/Thedougler/repo-template/commit/ad12994d000713537ea6bdd8e5360f1818990453))
+
 ## [2.15.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.14.0...2.15.0) (2026-12-31)
 
 
