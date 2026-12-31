@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.16.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.15.2...2.16.0) (2026-12-31)
+
+
+### Features
+
+* share everything of a project's docs/ with Hindsight ([#117](https://git.nickdavenock.pro/Thedougler/repo-template/issues/117)) ([f832a6b](https://git.nickdavenock.pro/Thedougler/repo-template/commit/f832a6bb568bcd3792d448845bc64d5ba86d8aaf))
+
 ## [2.15.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.15.1...2.15.2) (2026-12-31)
 
 

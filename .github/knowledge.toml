@@ -14,8 +14,10 @@ spec = [
   "docs/direction.md",
   "docs/foundation.md",
 ]
-docs = ["README.md", "docs/**/*.md"]
+# Dated notes: what was true on that day.
+research = ["docs/research/**"]
+# Everything else in docs/. Hindsight reads text, PDF, Office and HTML files; the sync leaves the others out, such as images.
+docs = ["README.md", "docs/**"]
 
-# The template's own files, the same in every project, and dated notes whose results the documents above hold. Leave out
-# generated files and copies of another project's documents too.
-exclude = ["docs/agents/**", "docs/research/**"]
+# To leave out a generated file or a copy of another project's document:
+# exclude = ["docs/reference/**"]

@@ -874,7 +874,8 @@ push to the default branch, the
 [knowledge sync](https://git.nickdavenock.pro/Thedougler/homelab-ops/src/branch/main/docs/services/hindsight.md#knowledge-sync)
 in homelab-ops finds the file and adds the documents.
 
-The list starts with the README, the glossary and everything in `docs/`, less `docs/agents/` and `docs/research/`.
+The list starts with the README, the glossary and everything in `docs/` that Hindsight can read: text, PDF, Office and
+HTML files. The sync leaves out the others, such as images.
 To share other files, edit the list. To stop sharing, delete the file. Updates don't bring it back.
 
 ## Change CI for every project
