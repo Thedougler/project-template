@@ -19,12 +19,12 @@ go = "1.27.5"
 # Context7: /jdx/mise, "go backend install_env"
 "go:codeberg.org/romaintb/fgj" = { version = "0.7.1-0.20261228183817-d7de32aba82c", install_env = { GOFLAGS = "-modcacherw" } }
 
-# CI has mise install only the tools that its checks name (.forgejo/workflows/ci.yml, project-ci.yml), through these variables.
-# A task doesn't inherit them, because a mise that it starts, such as for Git LFS, would then leave out the tools it needs.
+# CI has mise install only the tools that its checks name (.forgejo/workflows/ci.yml, project-ci.yml), through this variable.
+# A task doesn't inherit it, because a mise that it starts, such as for Git LFS, would then leave out the tools it needs. It does
+# inherit MISE_DISABLE_TOOLS, so that `mise -E setup deps` doesn't build fgj from source, which takes half a minute.
 # Context7: /jdx/mise, "env unset variable false", "enable_tools setting"
 [env]
 MISE_ENABLE_TOOLS = false
-MISE_DISABLE_TOOLS = false
 
 # What Node.js 26 loads: libatomic. A project's own packages go in its mise.toml.
 [bootstrap.packages]

@@ -38,19 +38,21 @@ if missing "$nick"; then
   add "$nick" --skill '*' || echo "setup:skills: could not install the agent skills from $nick; setup continues without them" >&2
 fi
 
-# The command of the skill `ci-events`.
-ci_events=$HOME/.agents/skills/ci-events/scripts/ci-events.ts
-if [ -f "$ci_events" ]; then
-  mkdir -p "$HOME/.local/bin" && ln -sf "$ci_events" "$HOME/.local/bin/ci-events" ||
-    echo "setup:skills: could not link the command ci-events; setup continues without it" >&2
-fi
+# The commands of the skills `ci-events` and `choosing-next-issue`.
+for script in ci-events/scripts/ci-events.ts choosing-next-issue/scripts/next-issue.ts; do
+  command=$(basename "$script" .ts)
+  [ -f "$HOME/.agents/skills/$script" ] || continue
+  mkdir -p "$HOME/.local/bin" && ln -sf "$HOME/.agents/skills/$script" "$HOME/.local/bin/$command" ||
+    echo "setup:skills: could not link the command $command; setup continues without it" >&2
+done
 
 if missing mattpocock/skills; then
-  # The skills his plugin publishes; the repository also holds drafts.
+  # The skills his plugin publishes; the repository also holds drafts. One that is there already stays: Nick has his own
+  # version of some, under the same name.
   # shellcheck disable=SC2016,SC2046 # JavaScript, and one argument per name
   add mattpocock/skills --skill $(
     curl -fsSL https://raw.githubusercontent.com/mattpocock/skills/main/.claude-plugin/plugin.json |
-      node -p 'JSON.parse(fs.readFileSync(0)).skills.map((p) => p.split("/").pop()).join(" ")'
+      node -p 'JSON.parse(fs.readFileSync(0)).skills.map((p) => p.split("/").pop()).filter((name) => !fs.existsSync(`${process.env.HOME}/.agents/skills/${name}`)).join(" ")'
   ) || echo "setup:skills: could not install the agent skills from mattpocock/skills; setup continues without them" >&2
 fi
 

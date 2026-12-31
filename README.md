@@ -497,7 +497,7 @@ The task installs, in this order:
 7. `setup:skills`: the agent skills, [Nick's](https://git.nickdavenock.pro/Thedougler/skills-src),
    [Matt Pocock's](https://github.com/mattpocock/skills), and the two others that `skill-writer` loads, `cli-for-agents`
    from [Cursor](https://github.com/cursor/plugins) and `find-docs` from
-   [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the command `ci-events` in
+   [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the commands `ci-events` and `next-issue` in
    `~/.local/bin`. Where omp is installed, it also gets [Vale's plugin](#vale-in-omp). They
    [update themselves](#agent-skill-updates) after that.
 8. `setup:hooks`: [the Git hooks](#git-hooks).

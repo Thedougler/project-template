@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.8.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.1...2.8.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* don't build fgj in the setup of a check ([#63](https://git.nickdavenock.pro/Thedougler/repo-template/issues/63)) ([9a6b3bc](https://git.nickdavenock.pro/Thedougler/repo-template/commit/9a6b3bc329859392359df77809371cba45b224ef))
+
+## [2.8.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.0...2.8.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep an installed skill when setup adds Matt Pocock's ([#62](https://git.nickdavenock.pro/Thedougler/repo-template/issues/62)) ([cfabcd2](https://git.nickdavenock.pro/Thedougler/repo-template/commit/cfabcd2b72172abc3abb89b4a4abeee3b834a1dc))
+
 ## [2.8.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.7.3...2.8.0) (2026-12-31)
 
 
