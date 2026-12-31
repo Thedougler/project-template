@@ -144,25 +144,23 @@ run = "! git grep --cached -nE '^(<<<<<<<|>>>>>>>)( |$)' --"
 
 [tasks."ci:workflows"]
 description = "actionlint and zizmor over the workflows of GitHub or Forgejo: syntax, then security"
-sources = [".github/workflows/*.yml", ".github/workflows/*.yaml", ".forgejo/workflows/*.yml", ".forgejo/workflows/*.yaml", ".github/actionlint.yaml", ".github/zizmor.yml"]
+sources = [".github/workflows/*.yml", ".github/workflows/*.yaml", ".forgejo/workflows/*.yml", ".forgejo/workflows/*.yaml", ".github/actionlint.yaml", ".github/zizmor.yml", "scripts/changed-files.sh"]
 enable_tools = []
 vars = { system_packages = "" }
 tools = { actionlint = "1.7.12", shellcheck = "0.12.0", "aqua:zizmorcore/zizmor" = "1.33.1" }
 # Both tools find GitHub's workflows by themselves, fail where there are none, and read Forgejo's only by name. actionlint
 # finds its config by itself only beside GitHub's workflows.
+shell = "bash -euo pipefail -c"
 run = """
-set -e
 if [ -d .github/workflows ]; then
   actionlint
   zizmor --offline --no-progress --min-severity medium .github/
 fi
-files=$(git ls-files --cached --others --exclude-standard '.forgejo/workflows/*.yml' '.forgejo/workflows/*.yaml')
-if [ -n "$files" ]; then
-  config=.github/actionlint.yaml
-  [ -f "$config" ] || config=
-  actionlint ${config:+-config-file "$config"} $files
-  zizmor --offline --no-progress --min-severity medium $files
-fi
+forgejo() { CI_BASE='' scripts/changed-files.sh -- '.forgejo/workflows/*.yml' '.forgejo/workflows/*.yaml' | xargs -0 -r "$@"; }
+config=.github/actionlint.yaml
+[ -f "$config" ] || config=
+forgejo actionlint ${config:+-config-file "$config"}
+forgejo zizmor --offline --no-progress --min-severity medium
 """
 
 [tasks."ci:shell"]
@@ -173,13 +171,19 @@ enable_tools = []
 vars = { system_packages = "" }
 tools = { shellcheck = "0.12.0" }
 # The list goes through a file, so that a failed selection fails the check: `git grep` exits 1 when no file has a shell's
-# shebang line, which rules out `pipefail` here.
+# shebang line, which rules out `pipefail` here. It also finds such a line further down, so the first one decides.
+shell = "bash -euc"
 run = """
-set -e
+shebang='^#!.*[/ ](sh|bash|dash)( |$)'
 files=$(mktemp)
 trap 'rm -f "$files"' EXIT
 scripts/changed-files.sh ':(glob)**/.shellcheckrc' .config/mise/conf.d/template.toml -- . >"$files"
-xargs -0 -r git grep --untracked -nIE '^#!.*[/ ](sh|bash|dash)( |$)' -- <"$files" | sed -n 's/:1:.*//p' | xargs -r shellcheck
+xargs -0 -r git grep --untracked -lzIE "$shebang" -- <"$files" |
+  while IFS= read -r -d '' file; do
+    IFS= read -r line <"$file" || true
+    [[ ! $line =~ $shebang ]] || printf '%s\\0' "$file"
+  done |
+  xargs -0 -r shellcheck
 """
 
 [tasks."ci:markdown"]

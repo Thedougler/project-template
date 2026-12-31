@@ -1,15 +1,17 @@
 [tasks."ci:ruff"]
 description = "Lint the Python files and check their formatting with Ruff"
-sources = ["**/*.py", "**/*.pyi", "ruff.toml", ".config/mise/conf.d/starter-ruff.toml", ".config/mise/conf.d/template.toml"]
+sources = ["**/*.py", "**/*.pyi", "ruff.toml", ".config/mise/conf.d/starter-ruff.toml", ".config/mise/conf.d/template.toml", "scripts/changed-files.sh"]
 enable_tools = []
 vars = { system_packages = "" }
 tools = { "aqua:astral-sh/ruff" = "0.17.8" }
+shell = "bash -euo pipefail -c"
 run = [
-  "git ls-files --cached --others --exclude-standard -z '*.py' '*.pyi' | xargs -0 -r ruff check --",
-  "git ls-files --cached --others --exclude-standard -z '*.py' '*.pyi' | xargs -0 -r ruff format --check --",
+  "CI_BASE='' scripts/changed-files.sh -- '*.py' '*.pyi' | xargs -0 -r ruff check --",
+  "CI_BASE='' scripts/changed-files.sh -- '*.py' '*.pyi' | xargs -0 -r ruff format --check --",
 ]
 
 [tasks."fmt:ruff"]
 description = "Fix the formatting of the Python files with Ruff"
 tools = { "aqua:astral-sh/ruff" = "0.17.8" }
-run = "git ls-files --cached --others --exclude-standard -z '*.py' '*.pyi' | xargs -0 -r ruff format --"
+shell = "bash -euo pipefail -c"
+run = "scripts/changed-files.sh -- '*.py' '*.pyi' | xargs -0 -r ruff format --"

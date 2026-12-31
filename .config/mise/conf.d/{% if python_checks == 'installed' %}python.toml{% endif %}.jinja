@@ -4,7 +4,7 @@
 description = "Ruff and Black, where the project declares them"
 sources = [
   "**/*.py", "**/*.pyi", "**/*.ipynb", "**/pyproject.toml", "**/ruff.toml", "**/.ruff.toml", "**/requirements*.txt", "**/uv.lock",
-  "**/poetry.lock", "scripts/declared-checks.sh",
+  "**/poetry.lock", "scripts/declared-checks.sh", "scripts/changed-files.sh",
 ]
 depends = ["setup:deps"]
 vars = { system_packages = "" }

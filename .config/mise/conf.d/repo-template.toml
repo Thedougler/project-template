@@ -57,7 +57,7 @@ run = "shared/run.sh ./test-plan.sh"
 
 [tasks."test:tasks"]
 description = "What `ci:tasks` refuses"
-sources = ["scripts/check-tasks.sh", ".config/mise/conf.d/template.toml", "shared/test-tasks.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["scripts/check-tasks.sh", "scripts/changed-files.sh", ".config/mise/conf.d/template.toml", "shared/test-tasks.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-tasks.sh"
@@ -71,7 +71,7 @@ run = "shared/run.sh ./test-ubuntu.sh"
 
 [tasks."test:layout"]
 description = "What `ci:layout` refuses"
-sources = ["scripts/check-layout.sh", "shared/test-layout.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["scripts/check-layout.sh", "scripts/changed-files.sh", "shared/test-layout.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-layout.sh"
@@ -82,6 +82,13 @@ sources = ["scripts/changed-files.sh", ".config/mise/conf.d/template.toml", "sha
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-changed.sh"
+
+[tasks."test:selective"]
+description = "CI's run for a change finds what a run of everything finds, in a project broken on purpose"
+sources = ["*.jinja", "copier.yml", ".config/mise/conf.d/template.toml", ".forgejo/workflows/ci.yml", ".forgejo/workflows/close-parents.yml", ".markdownlint-cli2.jsonc", ".vale.ini", ".vale/**", "scripts/ci-plan.sh", "scripts/changed-files.sh", "scripts/check-tasks.sh", "scripts/check-layout.sh", "shared/test-selective.sh", "shared/mise.toml", "shared/run.sh"]
+outputs = []
+enable_tools = []
+run = "shared/run.sh ./test-selective.sh"
 
 [tasks."test:secrets"]
 description = "`ci:secrets` finds a secret that a branch added and removed"
@@ -199,7 +206,7 @@ run = "shared/run.sh ./test-projects.sh updates"
 
 [tasks."test:commands"]
 description = "A project's tasks take a target"
-sources = ["mise.toml.jinja", "mise.setup.toml", "copier.yml", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*toolchain*", "scripts/setup.sh", "scripts/check-layout.sh", "scripts/check-tasks.sh", "scripts/declared-checks.sh", "shared/check-commands.sh", "shared/readme-example.sh", "shared/two-packages.sh", "shared/test-commands.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["mise.toml.jinja", "mise.setup.toml", "copier.yml", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*toolchain*", "scripts/setup.sh", "scripts/check-layout.sh", "scripts/check-tasks.sh", "scripts/declared-checks.sh", "scripts/changed-files.sh", "shared/check-commands.sh", "shared/readme-example.sh", "shared/two-packages.sh", "shared/test-commands.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-commands.sh"

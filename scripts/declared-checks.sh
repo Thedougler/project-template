@@ -82,8 +82,11 @@ web() {
   fi
 }
 
-while IFS= read -r -d '' root; do
+# A variable, because a loop over `< <(...)` would pass without a check when the list fails.
+roots=$(CI_BASE='' scripts/changed-files.sh -- "${manifests[@]/#/:(glob)**/}" | xargs -0 -r -n1 dirname | sort -u)
+while IFS= read -r root; do
+  [ -n "$root" ] || continue
   cd "$top/$root"
   "$stack"
-done < <(git ls-files --cached --others --exclude-standard -z -- "${manifests[@]/#/:(glob)**/}" | xargs -0 -r -n1 dirname | sort -u | tr '\n' '\0')
+done <<<"$roots"
 exit "$failed"

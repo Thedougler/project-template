@@ -943,7 +943,7 @@ At a commit, every job but `workflows` reads only the staged files. A merge comm
 
 The checks `ci:markdown` and `ci:prose` read the documentation. CI and [the Git hooks](#git-hooks) read only the files that
 changed, and `mise run lint` reads all of them. Like the other checks of files, it includes a new file that Git doesn't
-track yet, and leaves out those that `.gitignore` lists.
+track yet, and leaves out those that `.gitignore` lists and those that you deleted.
 
 | Check | Reads | Finds | To fix |
 |---|---|---|---|
