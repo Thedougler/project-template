@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.8.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.7.3...2.8.0) (2026-12-31)
+
+
+### Features
+
+* run only the checks a change touches on Forgejo ([#58](https://git.nickdavenock.pro/Thedougler/repo-template/issues/58)) ([bd30c12](https://git.nickdavenock.pro/Thedougler/repo-template/commit/bd30c12c1bc73c25706ecb543758e09299574b50))
+
+
+### Bug Fixes
+
+* give a check that starts mise again all of its tools ([#61](https://git.nickdavenock.pro/Thedougler/repo-template/issues/61)) ([ac811bf](https://git.nickdavenock.pro/Thedougler/repo-template/commit/ac811bfcd62607f5bbb076ab4e54d7ac934e5183))
+
 ## [2.7.3](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.7.2...2.7.3) (2026-12-31)
 
 
