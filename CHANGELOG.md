@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.4...2.9.0) (2026-12-31)
+
+
+### Features
+
+* take a bigger runner on Forgejo only for the checks that need one ([#71](https://git.nickdavenock.pro/Thedougler/repo-template/issues/71)) ([561ca83](https://git.nickdavenock.pro/Thedougler/repo-template/commit/561ca83b14c387ae9896dab8f5fc0464b9bf48c6))
+
 ## [2.8.4](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.3...2.8.4) (2026-12-31)
 
 

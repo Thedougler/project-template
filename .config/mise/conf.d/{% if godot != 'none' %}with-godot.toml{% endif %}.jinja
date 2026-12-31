@@ -104,6 +104,7 @@ depends = ["godot:import"]
 [tasks."ci:godot-format"]
 description = "`dotnet format` over the C#: formatting, style and analyzers"
 enable_tools = ["node", "dotnet"]
+vars = { runner = "godot" }
 depends = ["setup:deps"]
 wait_for = ["godot:compile", "ci:godot-test"] # it writes to the build folders of what isn't compiled yet
 sources = {{ (code + ['scripts/godot.mjs']) | to_json }}
@@ -118,6 +119,7 @@ run = "{{ script }} format {{ at }}"
 [tasks."ci:godot-test"]
 description = "The .NET test projects, without Godot"
 enable_tools = ["node", "dotnet"]
+vars = { runner = "godot" }
 usage = 'arg "[target]" help="Run only this folder or test project, such as tests/Rules.Tests"'
 depends = ["setup:deps"]
 wait_for = ["godot:compile"] # it compiles what the tests share with the game
@@ -162,6 +164,7 @@ run = "scripts/changed-files.sh -- {{ own }} | xargs -0 -r gdformat"
 [tasks."ci:godot-test"]
 description = "Every function `test_*` in {{ in }}tests/**/test_*.gd, headless"
 enable_tools = ["node", "{{ engine }}"]
+vars = { runner = "godot" }
 usage = 'arg "[target]" help="Run only this folder, file or test, such as {{ in }}tests/test_player.gd::test_jumps"'
 depends = ["godot:import"]
 sources = {{ reads | to_json }}
@@ -176,6 +179,7 @@ depends = ["ci:godot-load", "ci:godot-test {% raw %}{% if usage.target %}{{ usag
 [tasks."ci:godot-load"]
 description = "Every script, scene and resource loads, with what it refers to"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+vars = { runner = "godot" }
 depends = ["godot:import"]
 sources = {{ reads | to_json }}
 run = "{{ script }} load {{ at }}"
@@ -183,6 +187,7 @@ run = "{{ script }} load {{ at }}"
 [tasks."ci:godot-smoke"]
 description = "The main scene starts headless without an error"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+vars = { runner = "godot" }
 depends = ["godot:import"]
 sources = {{ reads | to_json }}
 run = "{{ script }} smoke {{ at }}"
@@ -194,6 +199,7 @@ depends = ["ci:godot-load", "ci:godot-smoke"]
 [tasks."ci:godot-export"]
 description = "Export a debug build for Linux x86_64 to .artifacts/godot/export/"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+vars = { runner = "godot" }
 depends = ["godot:import"]
 wait_for = ["ci:godot-load", "ci:godot-smoke", "ci:godot-test"{% if net %}, "ci:godot-format"{% endif %}{% if godot_playtests %}, "ci:godot-playtest"{% endif %}] # the editor rewrites caches{% if net %} and build folders{% endif %} that they read
 sources = {{ reads | to_json }}
@@ -233,6 +239,7 @@ run = "{{ play }} approve {{ at }} --"
 [tasks."ci:godot-playtest"]
 description = "Every scenario of {{ in }}tests/scenarios/, headless"
 enable_tools = {{ engines }}
+vars = { runner = "godot" }
 depends = ["godot:import"]
 sources = {{ (reads + ['scripts/playtest.mjs']) | to_json }}
 run = "{{ play }} playtest {{ at }} -- --if-any"

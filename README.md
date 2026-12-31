@@ -318,6 +318,7 @@ CI, edit the first, or replace that call with jobs of its own. Both do the least
 - **Only the tools those checks need.** A check that lists its tools in `enable_tools` gets those alone. If one
   of the checks has no list, CI installs all of them.
 - **Only the system packages those checks need**, when [every one of them lists its packages](#limit-the-system-packages-of-a-check).
+- **A bigger runner only for the checks that need one**, on Forgejo. [The check names it](#give-a-check-a-bigger-runner).
 - **Only the changed files** for the shell, Markdown, prose and secret checks. After a new version of the tool or
   its config, they read every file, except [the prose check](#documentation-checks).
 - **Nothing twice.** CI compares with commits that already passed, which differ between
@@ -421,6 +422,23 @@ The check `ci:tasks` fails when:
 - An image is on a registry that the homelab's runners don't cache. Every job would pull it from the internet. The
   variable `CI_CACHED_REGISTRIES` on the runner lists the cached registries; on a machine without it, the check skips
   this rule. The runner also points mise, npm, uv, pip, Go, and apt at its caches. A project configures none of them.
+
+### Give a check a bigger runner
+
+On Forgejo, the job `ci` runs the checks on the label `linux`, which asks for one CPU. When a check needs more, put
+the label of another runner in the task's `vars.runner`:
+
+```toml
+[tasks."ci:playtest"]
+vars = { runner = "godot" }
+sources = ["game/**"]
+run = "node scripts/playtest.mjs"
+```
+
+When a run includes such a check, the job `heavy` runs all its checks on that runner, where they share one checkout and one
+build. A run without one stays on `linux` and doesn't wait for the bigger runner. CI fails when the checks it
+picked set two different runners. The checks of the [Godot profile](#godot) that start Godot or .NET set `godot`. On
+GitHub, this setting does nothing.
 
 ### Define the tests
 

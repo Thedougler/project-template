@@ -161,26 +161,47 @@ disabled() { # the tasks, as JSON
     | map(select($current[.][0].source.path // "" | endswith("/conf.d/template.toml"))) | join(",")'
 }
 
+# The runner that a task needs, when ci.yml's own has too little for it, is its `vars.runner`. A task's last file that sets it
+# counts. All tasks of a run share one checkout and its build, so they go to one runner.
+# Context7: /jdx/mise, "config get", "task vars"
+runner() { # the names of the tasks, one a line
+  local found name source value
+  found=$(while read -r name; do
+    while read -r source; do
+      ! value=$(mise config get -f "$source" "tasks.$name.vars.runner" 2>/dev/null) || { echo "$value" && break; }
+    done < <(jq -r --arg name "$name" '.tasks[$name].config_sources | reverse[]' <<<"$head")
+  done <<<"$1" | sed '/^$/d' | sort -u)
+  [ "$(wc -l <<<"$found")" -eq 1 ] ||
+    { echo "The checks of this run name more than one runner: ${found//$'\n'/ }." && return 1; }
+  asked=$(jq -cn --arg found "$found" '[$found | select(. != "")]')
+}
+
 # The tasks (none: nothing runs), their tools and system packages (empty: all of them, "none": none), the tools to leave out
-# when all are installed, and the commit whose changed files are all a check has to read (empty: every file).
+# when all are installed, the commit whose changed files are all a check has to read (empty: every file), and a list of
+# the runner that the job `heavy` runs them on (empty: the job `ci` does).
+asked='[]'
 finish() {
   printf '%s\n' "run=$([ -n "$1" ] && echo true || echo false)" "tasks=$1" "tools=$2" "packages=$3" "disable=$4" "since=$5" \
-    >>"$GITHUB_OUTPUT"
+    "runners=$asked" >>"$GITHUB_OUTPUT"
   exit 0
 }
 everything() { # why
   echo "Every \`$TASKS\` task runs: $1."
   [ -n "$head" ] || head=$(config . HEAD)
+  # shellcheck disable=SC2053 # a glob
+  runner "$(jq -r '.tasks[] | select(.hide | not) | .name' <<<"$head" | while read -r name; do [[ $name != $TASKS ]] || echo "$name"; done)"
   finish "$TASKS" "" "" "$(disabled "$(jq '[.tasks[] | {enable, tools: (.tools // {} | keys)}]' <<<"$head")")" ""
 }
 
-# Whether ci.yml's run for an event on a commit was green. The list of runs would take far longer: each has its event in it.
+# Whether ci.yml's run for an event on a commit was green: its job `ci`, and `heavy` if there was one. The list of
+# runs would take far longer: each has its event in it.
 # https://codeberg.org/forgejo/forgejo/src/branch/v15.0/forgejo/services/actions/commit_status.go (the context's form)
 green() { # commit, event
   local status
   status=$(curl -fsS -H "Authorization: token $GITHUB_TOKEN" \
     "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/commits/$1/status?limit=50") || everything "Forgejo's API gave no commit status"
-  jq -e --arg context "ci / ci ($2)" 'any(.statuses[]?; .context == $context and .status == "success")' <<<"$status" >/dev/null
+  jq -e --arg event "($2)" '[.statuses[]? | select(.context | endswith($event) and (startswith("ci / ci (") or startswith("ci / heavy (")))]
+    | any(.[]; .context | startswith("ci / ci (")) and all(.[]; .status == "success")' <<<"$status" >/dev/null
 }
 bases=()
 against() { # commit, what it is
@@ -248,4 +269,5 @@ requires
 # A check that reads only what changed can count from any of the bases that its tools and its task are the same at.
 since=$(jq -r --argjson names "$(jq '[.[].name]' <<<"$picked")" \
   'first(.[] | select(any(.picked[]; .full and (.name | IN($names[]))) | not) | .base) // ""' <<<"$picks")
+runner "$(jq -r '.[].name' <<<"$picked")"
 finish "$(jq -r '[.[].name] | sort | join(" ::: ")' <<<"$picked")" "$tools" "$packages" "$(disabled "$(jq '[.[].chain[] | {enable, tools}]' <<<"$picked")")" "$since"
