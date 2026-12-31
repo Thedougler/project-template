@@ -239,8 +239,9 @@ each time the editor opens, and its scripts end up in exports.
 
 ## Make the template your own
 
-The template is a starting point, and the project's needs come first. Change, replace or delete any file that it brought.
-Nothing has to stay the same as the template, and [updates](#template-updates) keep your edits and deletions.
+The copied files belong to the project, and its needs come first. Change, replace or delete any of them. Nothing has to
+stay the same as the template, and [updates](#template-updates) keep your edits. They keep your deletions too, apart from
+[files that are copied once](#keep-a-deleted-file-out).
 
 The table shows where each file comes from. Updates bring changes to the files on the left, and leave those on the right
 alone:
@@ -262,9 +263,9 @@ wait for it.
 ## Template updates
 
 `.copier-answers.yml` records the template version the project follows. When the template has a new release, Renovate
-opens a pull request that merges its changes into the project's files. The project's own edits are kept, and so are its
-deletions. If both changed the same lines, the pull request holds conflict markers and its CI fails until they are
-resolved.
+opens a pull request that merges its changes into the project's files. The project's own edits are kept, and so are
+[most deletions](#keep-a-deleted-file-out). If both changed the same lines, the pull request holds conflict markers and
+its CI fails until they are resolved.
 
 The next agent you start in the project resolves them. When omp or Claude Code starts on your machine,
 `scripts/template-conflicts.sh` looks at the pull request's branch. If it holds conflict markers, the agent is told which
@@ -275,6 +276,30 @@ To update by hand:
 
 ```sh
 mise exec pipx:copier -- copier update --defaults
+```
+
+### Keep a deleted file out
+
+An update doesn't bring back an ordinary file that you deleted, even when the template changed it since. A file that the
+template copies once does come back, because Copier adds it wherever it is missing. `_skip_if_exists` in
+the template's [`copier.yml`](https://git.nickdavenock.pro/Thedougler/repo-template/src/branch/main/copier.yml) lists
+these files.
+
+To keep one out, change the answer that brings it. Where no answer does, keep the file with as little in it as is valid,
+because an update never touches a copied-once file that exists:
+
+| Copied once | To keep it out |
+|---|---|
+| `ruff.toml` | the answer `python_checks`: `installed` or `project` |
+| `biome.json`, `eslint.config.mjs` | the answer `web_checks`: `installed` or `project` |
+| `Dockerfile` | the answer `image`: `false` |
+| `.omp/lsp.json`, `.omp/dap.json`, `.vscode/*.json`, `export_presets.cfg` | the answer `godot`: `none`, which removes the whole [Godot profile](#godot). In a project that keeps the profile, leave `{}` in the JSON file |
+| `README.md`, `GLOSSARY.md`, `.gitignore`, [the list of accepted words](#documentation-checks) | no answer: leave the file empty |
+
+This command removes `ruff.toml` and the starter's tasks, and later updates leave them out:
+
+```sh
+mise exec pipx:copier -- copier update --defaults --data python_checks=project
 ```
 
 ## What CI runs

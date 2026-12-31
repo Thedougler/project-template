@@ -17,8 +17,21 @@ and logs.
 
 This repository started from `Thedougler/repo-template`, and its own needs come first. Change, replace or delete any
 file, task, check or instruction that came with it, this file included, when that suits the project better. Nothing has
-to match the template, and template updates keep your edits. When something else calls what you change, such as CI, a hook
-or a check, update that in the same change.
+to match the template.
+
+Trim the starter as soon as you know what the project is, and again when it drops a language, a tool or a service:
+
+1. **Delete what doesn't apply:** each starter file, task and section that this project has no use for. Keep what CI, the
+   Git hooks, the dev container and the software factory call, and every check of a kind of file that the project has.
+2. **Update every reference in the same change:** `git grep` the name and the path of what you changed or deleted, and fix
+   each task, workflow, hook, check, document and import that still names it.
+3. **Verify what remains:** `git grep` finds no stale reference, `mise run setup` finishes, and the checks under
+   [Verification](#verification) pass.
+
+Template updates keep your edits and deletions, except that a deleted file comes back when the template copies it only
+once, such as `GLOSSARY.md` or `ruff.toml`. Before you delete one, read
+[how to keep it out](https://git.nickdavenock.pro/Thedougler/repo-template#keep-a-deleted-file-out): change the Copier
+answer that brings it or, without one, leave the file empty or minimal but valid.
 
 ## Project overview
 
@@ -63,6 +76,14 @@ If installation fails, diagnose and resolve the failure. Introduce
 a custom alternative only when established solutions are demonstrably
 unsuitable or genuinely unavailable.
 
+How often the project needs the tool decides whether you also declare it:
+
+- **One-off**, for the task at hand alone: install it and use it. It needs no declaration.
+- **Recurring**, when a task, a check, a build or a later session needs it: install it and go on, and in the same change
+  [declare it](https://git.nickdavenock.pro/Thedougler/repo-template#setup) at an exact version (`latest` for a system
+  package). `mise run setup` then installs it everywhere: in CI, a Coder workspace, the dev container, a factory run and a
+  Claude Code cloud session.
+
 ## The standard tasks
 
 A project starts with `mise run setup`, `build`, `lint`, `test`, `fmt` and `ci`, and `dev` where there is something to run.
@@ -81,9 +102,8 @@ Use the project's tasks before you write a command of your own:
   [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#run-part-of-the-checks)
   shows. The skill `project-commands` says more, where you have it.
 
-In a Coder workspace, the dev container, a factory run or a Claude Code cloud session, setup has already run. When
-something is missing, [declare it](https://git.nickdavenock.pro/Thedougler/repo-template#setup), so that `mise run setup`
-installs it everywhere.
+In a Coder workspace, the dev container, a factory run or a Claude Code cloud session, setup has already run. What is
+missing there isn't declared yet: [install it, and declare it if it recurs](#mandatory-dependency-acquisition).
 
 Each check is a `ci:<name>` task, in `mise.toml` or, for those that came with the template, `.config/mise/conf.d/`. CI runs
 {% if forge == 'forgejo' -%}
