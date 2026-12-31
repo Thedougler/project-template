@@ -6,6 +6,13 @@
 you would repeat by hand. When the dev container is slow or lacks something, improve it without being asked, and keep
 working while it builds.
 
+**Reasonable defaults.** Run software the way it ships: stock settings, all its capabilities on, and free for Nick and
+his agents to change. These are his own projects and a personal homelab, and a service on his LAN or tailnet is private
+enough as it is. Add a restriction (a network policy, sandbox, read-only mount, allowlist, narrowed scope, approval
+step) when Nick asks for it, the software ships with it, the platform refuses to run without it, or the thing faces the
+internet. Where a skill or a checklist asks for more hardening than that, this rule wins. Secrets still stay out of git
+and logs.
+
 ## Make this repository your own
 
 This repository started from `Thedougler/repo-template`, and its own needs come first. Change, replace or delete any

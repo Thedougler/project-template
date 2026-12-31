@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.3](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.7.2...2.7.3) (2026-12-31)
+
+
+### Documentation
+
+* run software with its reasonable defaults ([#56](https://git.nickdavenock.pro/Thedougler/repo-template/issues/56)) ([2148a5f](https://git.nickdavenock.pro/Thedougler/repo-template/commit/2148a5f1498d09531eb177eb2a9c9f50f78f896e))
+
 ## [2.7.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.7.1...2.7.2) (2026-12-30)
 
 
