@@ -805,7 +805,7 @@ check a pull request against it:
 |---|---|
 | Bug report (`.github/ISSUE_TEMPLATE/1-bug-report.yml`) | what happened, what you expected, steps to reproduce, and acceptance criteria |
 | Feature request (`.github/ISSUE_TEMPLATE/2-feature-request.yml`) | the problem, the desired outcome, and acceptance criteria |
-| Pull request (`.github/pull_request_template.md`) | a result for each acceptance criterion, tests and checks loosened, what nobody verified, and how to undo it |
+| Pull request (`.github/pull_request_template.md`) | the reason and the change, what it could break and how to undo it. Then a result for each acceptance criterion, with the checks loosened and what nobody verified |
 
 GitHub and Forgejo don't submit a form while a required field is empty. They don't check what an agent sends with `fgj`,
 `gh` or the API. That is why
@@ -954,7 +954,7 @@ the [images](#forgejo-or-github) and the dev container.
 - **Labels and settings.** homelab-ops' OpenTofu `github` root sets up the triage labels, issues and squash merges in a
   new repository.
 - **Issue forms and PR template.** New issues open from the bug report and feature request forms, labelled
-  `needs-triage`, and pull requests start from the PR template (Summary, Evidence, Merge Danger, `Closes #<n>`). See
+  `needs-triage`, and pull requests start from the PR template (`Why`, `What changed`, `Blast Radius`, `Verification`, `Closes #<n>`). See
   [Issue and pull request templates](#issue-and-pull-request-templates).
 - **Dependency updates.** Renovate opens a pull request for each update. The rules that every project shares are the global
   configuration of the homelab's Renovate, homelab-ops'

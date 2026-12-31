@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.14.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.13.0...2.14.0) (2026-12-31)
+
+
+### Features
+
+* issue and pull request templates in pstack's shape ([#110](https://git.nickdavenock.pro/Thedougler/repo-template/issues/110)) ([d6d1274](https://git.nickdavenock.pro/Thedougler/repo-template/commit/d6d127432043d4023ff9e4573d52567e4a4c9fdc))
+
 ## [2.13.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.12.1...2.13.0) (2026-12-31)
 
 
