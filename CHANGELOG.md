@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.12.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.12.0...2.12.1) (2026-12-31)
+
+
+### Documentation
+
+* agents reflect on a task before they implement it ([#101](https://git.nickdavenock.pro/Thedougler/repo-template/issues/101)) ([4326448](https://git.nickdavenock.pro/Thedougler/repo-template/commit/432644841ee4f90c7621db7a5fb25e35805b76cb))
+
 ## [2.12.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.5...2.12.0) (2026-12-31)
 
 
