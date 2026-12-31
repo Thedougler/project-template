@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.14.0...2.15.0) (2026-12-31)
+
+
+### Features
+
+* user-level agents for the main domains, and the game development skills in setup ([#109](https://git.nickdavenock.pro/Thedougler/repo-template/issues/109)) ([98a55c5](https://git.nickdavenock.pro/Thedougler/repo-template/commit/98a55c509e7757df80ba2f912474e5259f6c11a9))
+
 ## [2.14.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.13.0...2.14.0) (2026-12-31)
 
 

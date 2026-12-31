@@ -62,7 +62,9 @@ CI_BASE='' scripts/changed-files.sh -- . | tr '\0' '\n' | awk -F/ '
         misplaced(top "/", folder[top])
         continue
       }
-      if (name ~ /\.md$/ && name !~ /^(README|AGENTS|CLAUDE|RULES)\.md$/ && top != "docs") misplaced(path, "docs/")
+      # An agent definition of omp is code in Markdown, where a repository shares its own.
+      if (name ~ /\.md$/ && name !~ /^(README|AGENTS|CLAUDE|RULES)\.md$/ && top != "docs" && path !~ /\/omp\/agents\/[^\/]+$/)
+        misplaced(path, "docs/")
       if (name ~ code && !(top in home) && !(top in package) && !(go && name ~ /\.go$/) && !(godot && name ~ /\.(gd|cs)$/))
         misplaced(top "/", "src/, or give the folder its own manifest, such as package.json")
     }

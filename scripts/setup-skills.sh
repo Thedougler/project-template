@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Installs Nick's skills, Matt Pocock's, and the two of other makers that the agent `skill-writer` loads (.omp/agents/),
-# for this user when they are missing: into ~/.agents/skills, linked into ~/.claude/skills. What is already there is left
-# as it is. A failure never fails the setup. Where omp is installed, it also gets Vale's plugin, whose commands and hooks
+# Installs Nick's skills, Matt Pocock's, the game development ones, and the two of other makers that the agent `skill-writer`
+# loads (.omp/agents/), for this user when they are missing: into ~/.agents/skills, linked into ~/.claude/skills. What is
+# already there is left as it is. A failure never fails the setup. Where omp is installed, it also gets Vale's plugin, whose commands and hooks
 # .omp/extensions/vale.js adds to omp.
 #
 # With --update it brings the skills that are there to their latest instead, and adds Nick's new ones: what
@@ -46,14 +46,32 @@ for script in ci-events/scripts/ci-events.ts choosing-next-issue/scripts/next-is
     echo "setup:skills: could not link the command $command; setup continues without it" >&2
 done
 
+# The skills that a repository's plugin manifest lists: add_listed REPOSITORY MANIFEST PATHS, where PATHS is JavaScript that
+# takes the skills' paths from the manifest `m`. One that is there already stays: Nick has his own version of some, under
+# the same name.
+add_listed() {
+  local names
+  # shellcheck disable=SC2016 # JavaScript
+  names=$(
+    curl -fsSL "https://raw.githubusercontent.com/$1/main/.claude-plugin/$2" |
+      node -p "const m = JSON.parse(fs.readFileSync(0)); ($3)"'.map((p) => p.split("/").pop()).filter((name) => !fs.existsSync(`${process.env.HOME}/.agents/skills/${name}`)).join(" ")'
+  ) || return
+  # shellcheck disable=SC2086 # one argument per name
+  [ -z "$names" ] || add "$1" --skill $names
+}
+
 if missing mattpocock/skills; then
-  # The skills his plugin publishes; the repository also holds drafts. One that is there already stays: Nick has his own
-  # version of some, under the same name.
-  # shellcheck disable=SC2016,SC2046 # JavaScript, and one argument per name
-  add mattpocock/skills --skill $(
-    curl -fsSL https://raw.githubusercontent.com/mattpocock/skills/main/.claude-plugin/plugin.json |
-      node -p 'JSON.parse(fs.readFileSync(0)).skills.map((p) => p.split("/").pop()).filter((name) => !fs.existsSync(`${process.env.HOME}/.agents/skills/${name}`)).join(" ")'
-  ) || echo "setup:skills: could not install the agent skills from mattpocock/skills; setup continues without them" >&2
+  # The skills his plugin publishes; the repository also holds drafts.
+  add_listed mattpocock/skills plugin.json m.skills ||
+    echo "setup:skills: could not install the agent skills from mattpocock/skills; setup continues without them" >&2
+fi
+
+# Game development, which the agent `game-developer` works from: Godot, the web engines and what no engine owns. Unity,
+# Unreal and the other engines stay out (Nick, 2026-12-22), as in homelab-ops' vendor-skills.sh.
+if missing gamedev-skills/awesome-gamedev-agent-skills; then
+  add_listed gamedev-skills/awesome-gamedev-agent-skills marketplace.json \
+    'm.plugins.filter((p) => ["router", "godot", "web-engines", "disciplines", "genres", "workflows"].includes(p.name)).flatMap((p) => p.skills)' ||
+    echo "setup:skills: could not install the game development skills; setup continues without them" >&2
 fi
 
 if command -v omp >/dev/null && ! has_vale_plugin; then

@@ -148,7 +148,7 @@ enable_tools = []
 run = "shared/run.sh ./test-close-parents.sh"
 
 [tasks."test:vale"]
-description = "Vale's plugin in omp"
+description = "Vale's plugin in omp, and the skills that the setup installs"
 sources = [".omp/extensions/**", "scripts/setup-skills.sh", "shared/test-vale.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
@@ -157,7 +157,7 @@ run = "shared/run.sh ./test-vale.sh"
 # The factory's runs start on this config as it is merged.
 [tasks."test:omp"]
 description = "The shared omp config, and what its check refuses"
-sources = ["shared/omp/config.yml", ".omp/config.yml", "shared/check-omp-config.sh", "shared/mise.omp.toml", "shared/test-omp-config.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["shared/omp/config.yml", "shared/omp/agents/*.md", ".omp/config.yml", "shared/check-omp-config.sh", "shared/mise.omp.toml", "shared/test-omp-config.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = ["shared/run.sh -E omp ./check-omp-config.sh", "shared/run.sh -E omp ./test-omp-config.sh"]
@@ -227,7 +227,7 @@ run = "shared/run.sh ./test-r.sh"
 
 [tasks."e2e:godot-gdscript"]
 description = "A GDScript game sets up, checks, runs, exports and debugs; projects that adopt or decline the profile"
-sources = ["scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "*/export_presets.cfg.jinja", ".gitignore.jinja", ".vscode/**", ".omp/*godot*", ".devcontainer/devcontainer.json*", "docs/agents/*godot*", "scripts/godot/load.gd", "scripts/godot/.gdignore", "scripts/godot/test.gd", "scripts/pre-push/lfs.sh", "lefthook.yml", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "AGENTS.md.jinja", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "*/export_presets.cfg.jinja", ".gitignore.jinja", ".vscode/**", ".omp/*godot*", ".devcontainer/devcontainer.json*", "docs/agents/*godot*", "scripts/godot/load.gd", "scripts/godot/.gdignore", "scripts/godot/test.gd", "scripts/pre-push/lfs.sh", "lefthook.yml", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh gdscript adoption assets"]

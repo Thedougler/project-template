@@ -66,7 +66,7 @@ enable_tools = []
 run = "scripts/setup-fgj.sh"
 
 [tasks."setup:skills"]
-description = "Install Nick's and Matt Pocock's agent skills, the others skill-writer loads, and Vale's plugin for omp, for this user when they are missing; `--update` updates what is there"
+description = "Install Nick's and Matt Pocock's agent skills, those for game development, the others skill-writer loads, and Vale's plugin for omp, for this user when they are missing; `--update` updates what is there"
 tools = { "npm:skills" = "1.12.2" }
 run = "scripts/setup-skills.sh"
 

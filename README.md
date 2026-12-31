@@ -253,7 +253,7 @@ alone:
 | [How releases are made](#releases) (`release-please-config.json`), in a private project | Its version (`.release-please-manifest.json`) and `CHANGELOG.md`, which release-please writes |
 | The dev container, `scripts/`, and [what Paseo runs](#paseo-worktrees) (`paseo.json`, `.worktreeinclude`), apart from [a project's additions](#extend-the-workspace) | `.gitignore`, which starts with the usual caches, build outputs and `.env` files, and [which documents it shares](#share-the-projects-documents), in `.github/knowledge.toml` |
 | `AGENTS.md`'s opening paragraph and its sections from "The standard tasks" on, `docs/agents/`, `CLAUDE.md`, and the session-start hooks of Claude Code and omp, which [switch to the latest `main` and run setup](#setup), [update your agent skills](#agent-skill-updates) and report [a conflicted template update](#template-updates) | Its code and other docs |
-| omp's agents `skill-writer`, which writes the text agents read, `red-phase`, which writes the failing tests first, `researcher`, which looks facts up on the web, and `game-developer` and `marketer`, which open the game development and marketing skills that the main session doesn't list (`.omp/agents/`), their settings (`.omp/config.yml`), and the skills `agent-design` and `red-phase` (`.agents/skills/`) | Its own agents and skills, beside them |
+| omp's agents `skill-writer`, which writes the text agents read, `red-phase`, which writes the failing tests first, and `researcher`, which looks facts up on the web (`.omp/agents/`), their settings (`.omp/config.yml`), and the skills `agent-design` and `red-phase` (`.agents/skills/`) | Its own agents and skills, beside them |
 | In a private project, [the MCP servers](#mcp-servers) of omp and Claude Code (`.mcp.json`) | Its own servers, above them |
 
 Agents use the skills of pstack in every project, with the models of
@@ -631,7 +631,9 @@ The task installs, in this order:
 5. `setup:vale`: the Vale styles for [the prose check](#documentation-checks).
 6. `setup:fgj`: the login of [`fgj`](docs/agents/issue-tracker.md#connect), which is git's own for this project's server.
 7. `setup:skills`: the agent skills, [Nick's](https://git.nickdavenock.pro/Thedougler/skills-src),
-   [Matt Pocock's](https://github.com/mattpocock/skills), and the two others that `skill-writer` loads, `cli-for-agents`
+   [Matt Pocock's](https://github.com/mattpocock/skills), those for
+   [game development](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) in Godot and on the web, and the two
+   others that `skill-writer` loads, `cli-for-agents`
    from [Cursor](https://github.com/cursor/plugins) and `find-docs` from
    [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the commands `ci-events` and `next-issue` in
    `~/.local/bin`. Where omp is installed, it also gets [Vale's plugin](#vale-in-omp). They
@@ -921,15 +923,19 @@ file here by pull request: both reach everyone in the table.
   own browser and desktop settings stay out. CI reads the file with omp (`shared/check-omp-config.sh`) and refuses a
   value omp doesn't accept, a role or an agent that doesn't exist, a missing role, a credential, a URL or a path. A new
   agent of Nick's goes in the script's list first.
+- `agents/` has an agent for each main domain of Nick's work: `3d-modeler`, `game-developer`, `marketer` and
+  `web-developer`. Each starts with a router skill, a short list of the skill to open for each kind of task. A project's own agent of
+  the same name in `.omp/agents/` replaces one. To change one, edit it here: the sync overwrites the copies in
+  `~/.omp/agent/agents/`.
 - `RULES.md` has the rules for every project, such as caching by default, the documentation style and mandatory
   [Context7](https://context7.com) lookups. The Mac's own `RULES.md` includes them too.
 
 | Who loads them | When a merged change arrives |
 |---|---|
 | The software factory's automated runs (`config.yml`; `agent.sh` states the Context7 rule) | the next run |
-| Nick's Mac (`config.yml`) | within 5 minutes while it's awake |
+| Nick's Mac (`config.yml`, `agents/`) | within 5 minutes while it's awake |
 | The agents VMs | within 5 minutes |
-| Coder workspaces (both files) | within 5 minutes |
+| Coder workspaces (everything) | within 5 minutes |
 
 A setting changed on the Mac opens a pull request from `omp-config/<machine>`, which merges when its checks pass. If
 the Mac and a merged pull request change the same setting, the Mac's value is used. For how that works and what to do when

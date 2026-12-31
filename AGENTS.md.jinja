@@ -203,14 +203,13 @@ code, tests and docs. Decisions are in `docs/adr/`. Any of these files can be ab
 change alters how the app starts or is driven, update the skill in the same change.
 
 When the project has an app and no such skill, make it before the first change that a user can see. Read
-`skill://create-verification-skill` and follow it, with two differences:
+`skill://create-verification-skill` and follow it, with these differences:
 
 - Write the skill to `.agents/skills/verify-<app>/`, the place that `ci:layout` accepts.
-- Drive the app with what the project already has:
+- Drive the app with what the project already has: a website through `mise run dev` and a browser, a service through
+  requests, and a command in a terminal.
 {%- if godot != 'none' %}
-  the game through {% if godot_playtests %}`mise run playtest`, `inspect` and `screenshot`{% else %}the project's own playtest tasks, or the template's, which `copier update --data godot_playtests=true` adds{% endif %}.
-{%- else %}
-  a website through `mise run dev` and a browser, a service through requests, and a command in a terminal.
+- Drive the game through {% if godot_playtests %}`mise run playtest`, `inspect` and `screenshot`{% else %}the project's own playtest tasks, or the template's, which `copier update --data godot_playtests=true` adds{% endif %}.
 {%- endif %}
 
 It is done when you have followed it once from start to cleanup, and the evidence of one feature is still there.
