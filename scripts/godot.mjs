@@ -701,6 +701,25 @@ async function smoke() {
   console.log("The main scene starts.");
 }
 
+/**
+ * Exports a build. Godot can crash after that, while it quits: .NET collects garbage then, and frees an object that Godot
+ * has already let go of, so Godot 4.8 aborts in its C# module. The build is complete by then, so such a crash doesn't count.
+ * Every other error does, whenever it comes. The crash is of the family of https://github.com/godotengine/godot/issues/89188.
+ */
+async function exportBuild(preset, file) {
+  let saved = Infinity; // the number of errors before the build was saved
+  const onLine = (text, errors) => {
+    if (text === "[ DONE ] savepack") saved = errors.length;
+    return !isProgress(text);
+  };
+  const result = await godot(["--headless", "--export-debug", preset, file], { onLine });
+  const late = result.errors.slice(saved);
+  const inModule = (error) => error.some((text) => text.includes("(modules/mono/csharp_script.cpp:"));
+  if (late.length === 0 || !late.every(inModule)) return result;
+  console.log("Godot crashed while it quit. The build was complete by then, so the export counts.");
+  return { ...result, code: 0, signal: null, errors: result.errors.slice(0, saved) };
+}
+
 async function exportDebug() {
   checkVersion();
   requireImport();
@@ -721,7 +740,7 @@ async function exportDebug() {
   rmSync(join(artifacts, "export"), { recursive: true, force: true });
   const name = /^config\/name="(.*)"$/m.exec(readFileSync(join(project, "project.godot"), "utf8"))?.[1] ?? "game";
   const file = join(artifact("export"), `${name.replaceAll(/[^\w-]+/g, "-").toLowerCase() || "game"}.x86_64`);
-  verify(await godot(["--headless", "--export-debug", found.name, file]), "The export");
+  verify(await exportBuild(found.name, file), "The export");
   if (!existsSync(file)) throw new Failure(`Godot wrote no ${here(file)}.`);
   console.log(`Exported ${here(file)} with the preset ${found.name}.`);
 }

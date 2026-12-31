@@ -169,6 +169,13 @@ outputs = []
 enable_tools = []
 run = ["shared/run.sh -E gdscript gdlint ../scripts/godot", "shared/run.sh -E gdscript gdformat --check ../scripts/godot"]
 
+[tasks."test:godot-export"]
+description = "An export of a Godot game fails on what happens until the build is saved, and not on a crash while Godot quits"
+sources = ["scripts/godot.mjs", "shared/test-godot-export.sh", "shared/mise.toml", "shared/run.sh"]
+outputs = []
+enable_tools = []
+run = "shared/run.sh ./test-godot-export.sh"
+
 # Thedougler/skills-src is the source of the skill, and this reads its public mirror (homelab-ops,
 # docs/services/public-mirror.md): a job's token on Forgejo reads no other private repository. When this fails, copy the
 # newer of the two over the other. A change to skills-src is in the mirror some 10 minutes after its merge.
