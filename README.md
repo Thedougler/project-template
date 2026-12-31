@@ -1017,7 +1017,8 @@ a secret or a command. A job in homelab-ops
 `release-please-config.json` and `.release-please-manifest.json`:
 
 1. After a merge to `main`, it opens or updates one release pull request, with the next version and `CHANGELOG.md`.
-2. The merge gate merges that pull request when its checks pass.
+2. The merge gate merges that pull request. CI ignores the version and the changelog. When the release also
+   [writes the version into another file](#write-the-version-into-your-files), the gate waits for the checks.
 3. The job makes the Git tag and the release. On GitHub, it also adds the version as a tag to the project's published image.
 
 On Forgejo, `release-please-config.json` needs the line `"changelog-host": "https://git.nickdavenock.pro",`, which the template

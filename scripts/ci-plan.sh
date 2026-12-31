@@ -16,7 +16,8 @@ extra=() candidates='[]'
 # has no script of this to call. `mise run test:plan` fails when the two differ.
 # The text that starts no run by itself: the same list as `paths-ignore` in a project's ci.yml.
 text=('*.md' '**/README.md' '**/AGENTS.md' '**/CLAUDE.md' 'docs/**' '.agents/**' '.claude/**' '.omp/**'
-  .mcp.json '.github/ISSUE_TEMPLATE/**' .github/pull_request_template.md '.impeccable/**' '.vscode/**' LICENSE)
+  .mcp.json '.github/ISSUE_TEMPLATE/**' .github/pull_request_template.md '.impeccable/**' '.vscode/**' LICENSE
+  .release-please-manifest.json)
 # What mise's config says in a folder, as JSON: each task with its `enable_tools` and `vars.system_packages` (which
 # `mise tasks ls` leaves out), the version of each tool, [vars], and `rest`, the tables that every task depends on.
 # Context7: /jdx/mise, "tasks ls json", "config get", "task enable_tools", "task vars"

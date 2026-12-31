@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.3](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.2...2.11.3) (2026-12-31)
+
+
+### Performance Improvements
+
+* start no CI for a release, which holds only its version and changelog ([#89](https://git.nickdavenock.pro/Thedougler/repo-template/issues/89)) ([44c896c](https://git.nickdavenock.pro/Thedougler/repo-template/commit/44c896c759186ee242e99223c7f27842eaf0c452))
+
 ## [2.11.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.1...2.11.2) (2026-12-31)
 
 
