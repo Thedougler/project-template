@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.3](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.2...2.8.3) (2026-12-31)
+
+
+### Documentation
+
+* tell agents to trim the starter and install missing tools ([#67](https://git.nickdavenock.pro/Thedougler/repo-template/issues/67)) ([3ccfb96](https://git.nickdavenock.pro/Thedougler/repo-template/commit/3ccfb9696621d1cf9ff9780d0e00b52831ca9d0e))
+
 ## [2.8.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.1...2.8.2) (2026-12-31)
 
 
