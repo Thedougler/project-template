@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.13.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.12.1...2.13.0) (2026-12-31)
+
+
+### Features
+
+* every project sets up its own verify skill, models and agents ([#105](https://git.nickdavenock.pro/Thedougler/repo-template/issues/105)) ([db2a403](https://git.nickdavenock.pro/Thedougler/repo-template/commit/db2a4031611e2601fc56db70f3c67051b9d9c32a))
+
 ## [2.12.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.12.0...2.12.1) (2026-12-31)
 
 

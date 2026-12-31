@@ -162,7 +162,8 @@ project better, change `scripts/check-layout.sh` and this section to match it.
   shows. When a tool is missing, the setup fails or a run reaches its time limit, no test failed either: fix that first,
   and don't report it as a reproduced bug.
 - When a change alters behavior that no check covers, or is risky, do what the user would do (run the command, send the
-  request) and report what you observed. For a bug, show the steps that failed before and work now.
+  request) and report what you observed. The project's [verify skill](#the-verify-skill) says how. For a bug, show the
+  steps that failed before and work now.
 - In a project with a UI, the evidence also includes a screenshot of the rendered result.
 - Do what was asked. List other work worth doing at the end, and leave it.
 
@@ -195,6 +196,29 @@ The skills' five triage roles are labels of the same name. See `docs/agents/tria
 
 Take a term from the glossary (through root `GLOSSARY-MAP.md` if there is one, else root `GLOSSARY.md`), then from the
 code, tests and docs. Decisions are in `docs/adr/`. Any of these files can be absent. See `docs/agents/domain.md`.
+
+### The verify skill
+
+`.agents/skills/verify-<app>/` says how to start the real app, drive it as a user does and capture the evidence. When a
+change alters how the app starts or is driven, update the skill in the same change.
+
+When the project has an app and no such skill, make it before the first change that a user can see. Read
+`skill://create-verification-skill` and follow it, with two differences:
+
+- Write the skill to `.agents/skills/verify-<app>/`, the place that `ci:layout` accepts.
+- Drive the app with what the project already has:
+{%- if godot != 'none' %}
+  the game through {% if godot_playtests %}`mise run playtest`, `inspect` and `screenshot`{% else %}the project's own playtest tasks, or the template's, which `copier update --data godot_playtests=true` adds{% endif %}.
+{%- else %}
+  a website through `mise run dev` and a browser, a service through requests, and a command in a terminal.
+{%- endif %}
+
+It is done when you have followed it once from start to cleanup, and the evidence of one feature is still there.
+
+### Models and agents
+
+Subagents take their models from Nick's shared omp config. To give this project another model for a role or an agent, set
+it in `.omp/config.yml`, whose comments have an example. The project's own agents go in `.omp/agents/`.
 {% if godot != 'none' %}
 ## Godot
 

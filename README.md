@@ -256,6 +256,15 @@ alone:
 | omp's agents `skill-writer`, which writes the text agents read, `red-phase`, which writes the failing tests first, `researcher`, which looks facts up on the web, and `game-developer` and `marketer`, which open the game development and marketing skills that the main session doesn't list (`.omp/agents/`), their settings (`.omp/config.yml`), and the skills `agent-design` and `red-phase` (`.agents/skills/`) | Its own agents and skills, beside them |
 | In a private project, [the MCP servers](#mcp-servers) of omp and Claude Code (`.mcp.json`) | Its own servers, above them |
 
+Agents use the skills of pstack in every project, with the models of
+[the shared omp config](#change-the-omp-config-and-rules-for-every-agent). The project itself adds:
+
+- **A verify skill,** `.agents/skills/verify-<app>/`, with which an agent starts the real app and drives it as a user does: a
+  game through its [playtests](#godot-playtests), a website through a browser. `AGENTS.md` has agents make it before the
+  first change that a user can see. To make it now, run `/skill:create-verification-skill` in omp.
+- **Other models or agents,** if the project needs them. `.omp/config.yml` changes the model of a role or an agent for this
+  project alone, and its comments have an example.
+
 Other files can depend on what you change, such as the name of a standard task. Update them in the same change. An
 improvement that would help other projects too can also go in `Thedougler/repo-template`, but the project doesn't have to
 wait for it.
@@ -920,7 +929,7 @@ file here by pull request: both reach everyone in the table.
 | The software factory's automated runs (`config.yml`; `agent.sh` states the Context7 rule) | the next run |
 | Nick's Mac (`config.yml`) | within 5 minutes while it's awake |
 | The agents VMs | within 5 minutes |
-| Coder workspaces (`RULES.md`) | their next start |
+| Coder workspaces (both files) | within 5 minutes |
 
 A setting changed on the Mac opens a pull request from `omp-config/<machine>`, which merges when its checks pass. If
 the Mac and a merged pull request change the same setting, the Mac's value is used. For how that works and what to do when
