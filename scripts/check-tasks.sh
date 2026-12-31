@@ -16,12 +16,17 @@ problem() {
 
 # Of this project's own config: a person's global mise tasks are listed too.
 tasks=$(mise tasks ls --json | jq --arg root "$root/" '[.[] | select(.source | startswith($root))]')
-for name in setup build lint test ci fmt; do
+for name in setup build lint ci fmt; do
   jq -e --arg n "$name" 'any(.name == $n)' <<<"$tasks" >/dev/null || problem "mise.toml: the standard task \`$name\` is missing"
 done
-# The `test` of template.toml does nothing, which has to be a project's decision. One of its Copier answers can fill it.
-jq -e --arg empty "$root/.config/mise/conf.d/template.toml" 'any(.name == "test" and any(.source, .config_sources[]?; . != $empty))' \
-  <<<"$tasks" >/dev/null || problem "mise.toml: define the task \`test\`, such as \`depends = [\"ci:test\"]\`"
+# The template brings no `test`, because whether there is something to test is a project's decision.
+guide="https://git.nickdavenock.pro/Thedougler/repo-template#define-the-tests"
+jq -e 'any(.name == "test" and (.file != null or ([.run, .depends] | flatten | any(. != null))))' <<<"$tasks" >/dev/null ||
+  problem "mise.toml: define the task \`test\`, such as \`depends = [\"ci:test\"]\`, or say there that the project has no tests: $guide"
+# What a project started with up to version 2.8 of the template. It passes without a test, and an update leaves mise.toml alone.
+jq -e 'any(.name == "ci:test" and ([.run] | flatten) == ["echo \"Add the test command to ci:test in mise.toml\""]) | not' \
+  <<<"$tasks" >/dev/null ||
+  problem "mise.toml: \`ci:test\` only prints the template's old reminder, so it passes without a test. Put your test command there, or say that the project has no tests: $guide"
 
 # Without `sources` a check runs on every change, whatever it is about.
 for name in $(jq -r '.[] | select((.name | startswith("ci:")) and (.sources | length) == 0).name' <<<"$tasks"); do

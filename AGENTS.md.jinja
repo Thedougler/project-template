@@ -136,6 +136,11 @@ project better, change `scripts/check-layout.sh` and this section to match it.
 - The evidence for a change is a pass from each `ci:<name>` check whose `sources` cover the files you changed. Run each
   one once, and again only when its inputs changed or it failed. CI runs the rest. `mise tasks info ci:<name>` shows a
   check's `sources`.
+- **Only a test that ran is evidence.** While `mise run test` fails with "No tests are defined", nothing is verified: define
+  the tests, or say that the project has none, as the
+  [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#define-the-tests)
+  shows. When a tool is missing, the setup fails or a run reaches its time limit, no test failed either: fix that first,
+  and don't report it as a reproduced bug.
 - When a change alters behavior that no check covers, or is risky, do what the user would do (run the command, send the
   request) and report what you observed. For a bug, show the steps that failed before and work now.
 - In a project with a UI, the evidence also includes a screenshot of the rendered result.

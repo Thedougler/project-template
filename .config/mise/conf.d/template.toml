@@ -1,6 +1,7 @@
 # The tasks a project starts with. People, agents, CI, image builds and the Git hooks call these names: setup,
-# build, lint, test, fmt, ci, and dev where there is something to run (repo-template's README.md). Change them to suit
-# the project, here or in mise.toml, where `depends` alone adds to the task here and a definition with `run` replaces it.
+# build, lint, fmt and ci, and two that the project defines: test, and dev where there is something to run
+# (repo-template's README.md). Change them to suit the project, here or in mise.toml, where `depends` alone adds to the
+# task here and a definition with `run` replaces it.
 # Context7: /jdx/mise, "Split config with conf.d" and "layered task definitions"
 min_version = "2026.12.14"
 
@@ -88,9 +89,9 @@ run = "true"
 description = "Every check that only reads the code: the shared ones, and the project's ci:lint, ci:types and ci:format"
 depends = ["ci:{conflicts,workflows,shell,markdown,prose,spelling,secrets,tasks,layout,python,web,ruff,black,biome,eslint,godot-lint,godot-format,lint,types,format}"]
 
-[tasks.test]
-description = "The project's tests: define the task in mise.toml, with `depends` naming its ci:<name> tests"
-run = "true"
+# There is no `test` here: mise would run this one's `run` after a project's own tests, so it could only pass, also in a
+# project without any. `ci:tasks` asks for it. mise.toml or a Copier answer defines it.
+# Context7: /jdx/mise, "layered task definitions"
 
 [tasks.fmt]
 description = "Fix the formatting: every fmt:<name> task"

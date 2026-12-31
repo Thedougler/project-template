@@ -1,5 +1,5 @@
-{#- Without Godot, this is mise.toml, word for word: an include would render the braces that mise reads itself.
-    test-projects.sh compares the two. -#}
+{#- The mise.toml that a project starts with. mise.toml beside this file is this repository's own, and Copier leaves it out.
+    Context7: /copier-org/copier, "templates_suffix file next to one without it" -#}
 {% if godot == 'none' %}{% raw %}# The project's pinned tools and tasks, for CI and for your machine: `mise run ci`.
 # Pin each tool to an exact version; Renovate bumps the pins through pull requests.
 #
@@ -24,7 +24,7 @@ depends = ["ci:test {% if usage.target %}{{ usage.target | quote }}{% endif %}"]
 [tasks."ci:test"]
 description = "Replace with this project's tests"
 sources = ["src/**", "tests/**"]
-run = 'echo "Add the test command to ci:test in mise.toml"'
+run = 'echo "No tests are defined, so nothing was verified. Define ci:test in mise.toml, or say there that the project has none: https://git.nickdavenock.pro/Thedougler/repo-template#define-the-tests" >&2; false'
 {% endraw %}{% else -%}
 # The project's own pinned tools and tasks, for CI and for your machine: `mise run ci`.
 # Pin each tool to an exact version; Renovate bumps the pins through pull requests.

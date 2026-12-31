@@ -398,7 +398,7 @@ and the software factory. Change what they do to suit the project.
 | `setup` | Installs [everything the project needs](#setup), then runs `build` | `setup:project`, `setup:system` |
 | `build` | Builds the project; does nothing until you or [the Godot profile](#godot) define it | a `build` task with `run`, `sources` and `outputs`, so that a second build does nothing |
 | `lint` | The shared checks and your `ci:lint`, `ci:types` and `ci:format` | another check: `lint` with `depends` |
-| `test` | Your tests, or [part of them](#run-part-of-the-checks) | `ci:test`, which a new project's `test` calls |
+| `test` | Your tests, or [part of them](#run-part-of-the-checks); fails until you [define them](#define-the-tests) | `ci:test`, which a new project's `test` calls |
 | `fmt` | Fixes the formatting | a task named `fmt:<name>` |
 | `ci` | Every check | a task named `ci:<name>` |
 | `dev` | Runs the project for development | a `dev` task, where there is something to run |
@@ -408,8 +408,7 @@ includes the checks: to change a rule of `ci:tasks`, edit `scripts/check-tasks.s
 
 The check `ci:tasks` fails when:
 
-- A standard task is missing, or the project doesn't say what `test` runs. With nothing to test, define `test` with
-  `run = "true"`.
+- A standard task is missing, or `ci:test` still has [the reminder that older projects started with](#define-the-tests).
 - A workflow or a `Dockerfile` spells out a build, test or install command instead of calling a task. When it has to,
   such as for a compiler that only that image has, give the reason in the line above: `# direct: <reason>`. An image's
   own system packages don't need one.
@@ -422,6 +421,48 @@ The check `ci:tasks` fails when:
 - An image is on a registry that the homelab's runners don't cache. Every job would pull it from the internet. The
   variable `CI_CACHED_REGISTRIES` on the runner lists the cached registries; on a machine without it, the check skips
   this rule. The runner also points mise, npm, uv, pip, Go, and apt at its caches. A project configures none of them.
+
+### Define the tests
+
+`mise run test` passes when your tests pass, or when the project says that it has none. A new project does neither yet:
+
+| The project | `mise.toml` has | `mise run test` |
+|---|---|---|
+| has no tests yet | the `ci:test` that it started with | fails, and says where to define them. The setup, the build and the other checks work |
+| has tests | [your test command](#run-part-of-the-checks) in `ci:test` | runs them, and fails with the exit status of the test tool |
+| has only documents | checks of the documents, as in the following example | runs those checks, and says that application tests don't apply |
+| has nothing to check | a `test` that only prints the reason, and no `ci:test` | prints the reason |
+
+`ci:test` fails in CI in the same way, so a new project's `main` is red until you choose.
+
+A project with only documents can check their links. Replace everything in `mise.toml` from `[tools]` on:
+
+```toml
+[tools]
+lychee = "0.24.2"
+
+[tasks.test]
+description = "The links in the documents, or only in a folder or file. There are no application tests"
+usage = 'arg "[target]" help="Check only this folder or file, such as docs/guide.md"'
+depends = ["ci:links {% if usage.target %}{{ usage.target | quote }}{% endif %}"]
+run = 'echo "Application tests: not applicable, because this project has only documents"'
+
+[tasks."ci:links"]
+description = "Each link in the documents leads to a file that exists"
+usage = 'arg "[target]" help="Check only this folder or file, such as docs/guide.md"'
+sources = ["docs/**"]
+enable_tools = ["lychee"]
+vars = { system_packages = "" }
+run = 'lychee --offline --no-progress "./${usage_target:-docs}"'
+```
+
+- **An empty run has to fail.** pytest and Vitest fail when they don't find a test, so leave Vitest's `passWithNoTests` off.
+  For a tool that passes, such as `node --test` with a pattern that doesn't match, have the task fail.
+- **A failed run isn't always a failed test.** When a tool is missing, the setup fails or a run reaches its time limit,
+  the task fails too, but no assertion did. Fix the cause before you call it a bug in the code.
+- **An older project keeps its `mise.toml`** when the template updates. If its `ci:test` only prints the old reminder,
+  `ci:tasks` fails until you replace that `run` with your test command, or use one of the other rows of the table. A
+  `test` with `run = "true"` still counts as having nothing to check.
 
 ### Limit the system packages of a check
 
@@ -482,7 +523,7 @@ pytest:
  [tasks."ci:test"]
 -description = "Replace with this project's tests"
 -sources = ["src/**", "tests/**"]
--run = 'echo "Add the test command to ci:test in mise.toml"'
+-run = 'echo "No tests are defined, so nothing was verified. Define ci:test in mise.toml, or say there that the project has none: https://git.nickdavenock.pro/Thedougler/repo-template#define-the-tests" >&2; false'
 +description = "The tests, with pytest"
 +usage = 'arg "[target]" help="Run only this package, folder, file or test, such as packages/cart"'
 +sources = ["packages/**", "conftest.py", "pyproject.toml", "uv.lock"]
@@ -493,13 +534,12 @@ pytest:
 
 - **Quote the target** as in the example. A name with spaces then arrives as one argument, and the `./` makes the tool read
   an option such as `--version` as a file that doesn't exist.
-- **Check what the tool does without a match.** pytest fails when it doesn't find a test. Others pass, such as `node --test`
-  with a pattern that doesn't match. Have the task fail then, so that a typo can't look like a pass.
-- **Another tool works the same way.** For a project with only documents, the last line can be
-  `run = 'lychee --offline --no-progress "./${usage_target:-docs}"'`, with `lychee` in `[tools]`.
+- **Check what the tool does without a match.** A typo in the target must not look like a pass, so
+  [an empty run has to fail](#define-the-tests).
 - **Only a task with `usage` checks its arguments.** `mise run ci packages/cart` runs every check, because mise drops
   the arguments of a task that only has `depends`. A project from before this section adds `usage` and the longer `depends`
-  from the template's [`mise.toml`](https://git.nickdavenock.pro/Thedougler/repo-template/src/branch/main/mise.toml) to its
+  from the template's
+  [`mise.toml.jinja`](https://git.nickdavenock.pro/Thedougler/repo-template/src/branch/main/mise.toml.jinja) to its
   own `test`.
 
 To see more of a failure, run the tool itself on the test that the output names, such as
