@@ -1,0 +1,29 @@
+# How to write a task
+
+Read this page before you add or change a task or a check. `AGENTS.md` says how to run them.
+
+## Turn a command into a task
+
+When you repeat a command, make it a task in `mise.toml`. When only its target changes, give the task an argument, as the
+[README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#run-part-of-the-checks)
+shows. The skill `project-commands` says more, where you have it.
+
+## Write a check
+
+Each check is a `ci:<name>` task, in `mise.toml` or, for those that came with the template, `.config/mise/conf.d/`. CI runs
+{% if forge == 'forgejo' -%}
+every check, and the pre-push hook those of `mise run lint` that a change touches, so give each one:
+{%- else -%}
+only the checks a change touches, so give each one:
+{%- endif %}
+
+- `sources`: every file it reads. When one is missing, the check silently doesn't run for a change to that file. A
+  pattern that starts with a wildcard, such as `**/*.ts`, stops at documents and agent files: when the check reads those,
+  name `docs/**`, `.omp/**`, `.github/**` or `**/*.md` too.
+- `enable_tools`: the tools from `[tools]` that it runs with. CI installs only these. Use `[]` for none. Give it to the
+  tasks in its `depends` as well.
+- `vars = { system_packages = "apt:libpq-dev" }`: the same for the packages from `[bootstrap.packages]`. Put spaces
+  between them. Use `""` for none. Give it to the tasks in its `depends` too.
+
+Editing a check's task or the version of its tool also runs it; editing a comment in `mise.toml` runs none of the
+project's own checks.

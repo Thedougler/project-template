@@ -62,6 +62,23 @@ private:
   default: true
   help: Is this project's repository private? Answer no for a public one. (yes adds .mcp.json, the MCP servers of Nick's projects and homelab, one at an internal URL)
 
+# A project's own `r` stays as it is: without the answer no, an update would write conflict markers into it. A Mac doesn't
+# tell `r` from `R`. The answer is recorded, so the template's `r` doesn't count as the project's at the next update.
+own_r:
+  type: bool
+  when: false
+  default: |-
+    {%- set found = [] -%}
+    {%- for depth in ['', '/*', '/.*', '/*/*', '/*/*/*', '/*/*/*/*'] -%}
+    {%- set _ = found.extend((_copier_conf.dst_path ~ '/[rR]' ~ depth) | fileglob) -%}
+    {%- endfor -%}
+    {{ found | length > 0 }}
+r_command:
+  type: bool
+  when: "{{ scope == 'all' }}"
+  default: "{{ not own_r }}"
+  help: Should agents check their work with ./r, a short command with short results? (no when the project has something else named r)
+
 python_checks:
   type: str
   default: "{{ 'project' if (_copier_conf.dst_path ~ '/mise.toml') | fileglob else 'installed' }}"
@@ -241,6 +258,11 @@ _exclude:
     /scripts/playtest.mjs
     /scripts/godot/playtest.gd
     {% endif %}
+  - |
+    {% if not r_command %}
+    /r
+    /.config/mise/config.r.toml
+    {% endif %}
   - .git
   - .DS_Store
   - /copier.yml
@@ -253,6 +275,13 @@ _exclude:
   - /.forgejo/workflows/e2e.yml
   - /.config/mise/conf.d/repo-template.toml
   - /.github/workflows/project-ci.yml
+
+_message_after_copy: &without_r |
+  {% if scope == 'all' and not r_command and own_r %}
+  This project has a file or folder named `r`, which stays as it is. The template's command ./r was left out, and the
+  project's agents use `mise run`. To get ./r, rename yours, then update with `--data r_command=true`.
+  {% endif %}
+_message_after_update: *without_r
 
 # Copied once, never updated. A project can change every other file too: an update merges the template's changes and keeps
 # the project's edits and deletions.

@@ -185,21 +185,21 @@ source=$(curl -fsS https://raw.githubusercontent.com/Thedougler/skills/main/skil
 
 [tasks."test:projects-start"]
 description = "New projects of each kind get the files, tasks and setup that they should"
-sources = ["*.jinja", "copier.yml", ".gitignore", ".markdownlint-cli2.jsonc", ".vale.ini", ".vale/**", ".mcp.json", ".worktreeinclude", "lefthook.yml", "mise.setup.toml", "paseo.json", "release-please-config.json", ".claude/**", ".devcontainer/**", ".forgejo/workflows/ci.yml", ".forgejo/workflows/close-parents.yml", "docs/agents/issue-tracker.md.jinja", ".github/workflows/ci.yml", ".github/workflows/devcontainer.yml", ".github/workflows/*.jinja", ".omp/config.yml", ".omp/hooks/**", ".omp/extensions/**", ".config/mise/**", "!.config/mise/conf.d/repo-template.toml", "!.config/mise/conf.d/*godot*", "scripts/**", "!scripts/godot.mjs", "!scripts/godot/**", "!scripts/playtest.mjs", "shared/readme-example.sh", "shared/test-projects.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["*.jinja", "copier.yml", ".gitignore", ".markdownlint-cli2.jsonc", ".vale.ini", ".vale/**", ".mcp.json", ".worktreeinclude", "lefthook.yml", "mise.setup.toml", "paseo.json", "release-please-config.json", ".claude/**", ".devcontainer/**", ".forgejo/workflows/ci.yml", ".forgejo/workflows/close-parents.yml", "docs/agents/issue-tracker.md.jinja", "docs/agents/tasks.md.jinja", "r", ".github/workflows/ci.yml", ".github/workflows/devcontainer.yml", ".github/workflows/*.jinja", ".omp/config.yml", ".omp/hooks/**", ".omp/extensions/**", ".config/mise/**", "!.config/mise/conf.d/repo-template.toml", "!.config/mise/conf.d/*godot*", "scripts/**", "!scripts/godot.mjs", "!scripts/godot/**", "!scripts/playtest.mjs", "shared/readme-example.sh", "shared/test-projects.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-projects.sh start"
 
 [tasks."test:projects-languages"]
 description = "Projects with Python, JavaScript or both keep their tools and versions"
-sources = ["*.jinja", "copier.yml", ".gitignore", ".markdownlint-cli2.jsonc", ".vale.ini", ".vale/**", ".mcp.json", ".worktreeinclude", "lefthook.yml", "mise.setup.toml", "paseo.json", "release-please-config.json", ".claude/**", ".forgejo/workflows/ci.yml", ".forgejo/workflows/close-parents.yml", "docs/agents/issue-tracker.md.jinja", ".github/workflows/ci.yml", ".github/workflows/devcontainer.yml", ".github/workflows/*.jinja", ".omp/config.yml", ".omp/hooks/**", ".omp/extensions/**", ".config/mise/**", "!.config/mise/conf.d/repo-template.toml", "!.config/mise/conf.d/*godot*", "scripts/**", "!scripts/godot.mjs", "!scripts/godot/**", "!scripts/playtest.mjs", "shared/readme-example.sh", "shared/test-projects.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["*.jinja", "copier.yml", ".gitignore", ".markdownlint-cli2.jsonc", ".vale.ini", ".vale/**", ".mcp.json", ".worktreeinclude", "lefthook.yml", "mise.setup.toml", "paseo.json", "release-please-config.json", ".claude/**", ".forgejo/workflows/ci.yml", ".forgejo/workflows/close-parents.yml", "docs/agents/issue-tracker.md.jinja", "docs/agents/tasks.md.jinja", "r", ".github/workflows/ci.yml", ".github/workflows/devcontainer.yml", ".github/workflows/*.jinja", ".omp/config.yml", ".omp/hooks/**", ".omp/extensions/**", ".config/mise/**", "!.config/mise/conf.d/repo-template.toml", "!.config/mise/conf.d/*godot*", "scripts/**", "!scripts/godot.mjs", "!scripts/godot/**", "!scripts/playtest.mjs", "shared/readme-example.sh", "shared/test-projects.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-projects.sh languages"
 
 [tasks."test:projects-updates"]
 description = "A template update keeps what is the project's own"
-sources = ["*.jinja", "copier.yml", ".gitignore", ".markdownlint-cli2.jsonc", ".vale.ini", ".vale/**", ".mcp.json", ".worktreeinclude", "lefthook.yml", "mise.setup.toml", "paseo.json", "release-please-config.json", ".claude/**", ".devcontainer/**", ".forgejo/workflows/ci.yml", ".forgejo/workflows/close-parents.yml", "docs/agents/issue-tracker.md.jinja", ".github/workflows/ci.yml", ".github/workflows/devcontainer.yml", ".github/workflows/*.jinja", ".omp/config.yml", ".omp/hooks/**", ".omp/extensions/**", ".config/mise/**", "!.config/mise/conf.d/repo-template.toml", "!.config/mise/conf.d/*godot*", "scripts/**", "!scripts/godot.mjs", "!scripts/godot/**", "!scripts/playtest.mjs", "shared/readme-example.sh", "shared/test-projects.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["*.jinja", "copier.yml", ".gitignore", ".markdownlint-cli2.jsonc", ".vale.ini", ".vale/**", ".mcp.json", ".worktreeinclude", "lefthook.yml", "mise.setup.toml", "paseo.json", "release-please-config.json", ".claude/**", ".devcontainer/**", ".forgejo/workflows/ci.yml", ".forgejo/workflows/close-parents.yml", "docs/agents/issue-tracker.md.jinja", "docs/agents/tasks.md.jinja", "r", ".github/workflows/ci.yml", ".github/workflows/devcontainer.yml", ".github/workflows/*.jinja", ".omp/config.yml", ".omp/hooks/**", ".omp/extensions/**", ".config/mise/**", "!.config/mise/conf.d/repo-template.toml", "!.config/mise/conf.d/*godot*", "scripts/**", "!scripts/godot.mjs", "!scripts/godot/**", "!scripts/playtest.mjs", "shared/readme-example.sh", "shared/test-projects.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-projects.sh updates"
@@ -210,6 +210,13 @@ sources = ["mise.toml.jinja", "mise.setup.toml", "copier.yml", ".config/mise/con
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-commands.sh"
+
+[tasks."test:r"]
+description = "`./r` prints a short result, with the lines that say why, in a new project and after an update"
+sources = ["r", ".config/mise/config.r.toml", ".config/mise/conf.d/template.toml", "mise.toml.jinja", "mise.setup.toml", "copier.yml", "AGENTS.md.jinja", ".vale.ini", ".vale/**", ".forgejo/workflows/ci.yml", ".forgejo/workflows/close-parents.yml", "scripts/setup.sh", "scripts/setup-fgj.sh", "scripts/changed-files.sh", "shared/test-r.sh", "shared/mise.toml", "shared/run.sh"]
+outputs = []
+enable_tools = []
+run = "shared/run.sh ./test-r.sh"
 
 [tasks."e2e:godot-gdscript"]
 description = "A GDScript game sets up, checks, runs, exports and debugs; projects that adopt or decline the profile"

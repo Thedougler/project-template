@@ -1,5 +1,6 @@
 {#- What a project's agents read first. AGENTS.md beside this file is about this repository alone, and Copier leaves it out.
     Context7: /copier-org/copier, "templates_suffix file next to one without it" -#}
+{%- set run = './r' if r_command else 'mise run' -%}
 # AGENTS.md
 
 **Velocity over ceremony, automation over manual.** Take the shortest path to a working result, and automate any step
@@ -44,8 +45,13 @@ what they can observe when it has worked. For example:
 ## Development commands
 
 ```sh
+{% if r_command -%}
+./r setup   # tools, dependencies and agent skills, also where mise is missing
+./r         # every check; `./r ci:<name>` runs one
+{%- else -%}
 mise run setup   # tools, dependencies and agent skills; `scripts/setup.sh` where mise is missing
 mise run ci      # every check; `mise run ci:<name>` runs one
+{%- endif %}
 ```
 
 ## Mandatory Dependency Acquisition
@@ -91,37 +97,48 @@ CI, image builds, hooks and the software factory call the same names, so put a n
 task. The [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#the-standard-tasks)
 says how to extend one.
 
+{% if r_command -%}
+Verify a change with `./r`. It runs these tasks and prints one line when they pass, which counts tasks, not tests:
+
+| Command | Does |
+|---|---|
+| `./r` | every check, as `mise run ci` |
+| `./r setup` | sets up the checkout, also where mise is missing |
+| `./r test [target]`, `./r lint`, `./r build`, `./r fmt` | that task; only `fmt` rewrites sources |
+| `./r ci:<name>` | one check; `test:<name>` and `fmt:<name>` work too |
+| `./r log <task> [page]` | 20 lines of the task's last log; page 1 is the start |
+
+`failed` means that the task ran and found a problem: fix what the lines below it name. `blocked` means that the
+task could not start, such as when a tool is missing, so it says nothing about your change: fix what it names first. `skipped` means that nothing the task reads
+changed since it last passed, or that it isn't for this machine. `more:` is the command that shows the rest, and
+`mise run <task>` gives the raw output.
+{%- else -%}
+Verify a change with `mise run`:
+
+| Command | Does |
+|---|---|
+| `mise run ci` | every check |
+| `mise run setup` | sets up the checkout; `scripts/setup.sh` where mise is missing |
+| `mise run test [target]`, `mise run lint`, `mise run build`, `mise run fmt` | that task; only `fmt` rewrites sources |
+| `mise run ci:<name>` | one check |
+
+When a task fails because it ran and found a problem, fix what its output names. When a tool or a program is missing
+(exit status 127), the failure says nothing about your change: fix the setup first.
+{%- endif %}
+
 Use the project's tasks before you write a command of your own:
 
 - `mise tasks` lists them, and `mise run <task> --help` shows what one accepts.
-- For part of the tests, pass the target: `mise run test packages/cart`. If the output shows that everything ran, the
+- For part of the tests, pass the target: `{{ run }} test packages/cart`. If the {{ 'log' if r_command else 'output' }} shows that everything ran, the
   task ignores its arguments. Fix the task.
 - For several checks, use one command: `mise run ci:test packages/cart ::: ci:lint`.
 - To try something once, use the project's tools: `mise exec -- <command>`.
-- When you repeat a command, make it a task. When only its target changes, give the task an argument, as the
-  [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#run-part-of-the-checks)
-  shows. The skill `project-commands` says more, where you have it.
+- When you repeat a command, make it a task.
+- Before you add or change a task or a check, read [how to write a task](docs/agents/tasks.md). Each check names every
+  file it reads in its `sources`. A missing source is a check that silently does not run.
 
 In a Coder workspace, the dev container, a factory run or a Claude Code cloud session, setup has already run. What is
 missing there isn't declared yet: [install it, and declare it if it recurs](#mandatory-dependency-acquisition).
-
-Each check is a `ci:<name>` task, in `mise.toml` or, for those that came with the template, `.config/mise/conf.d/`. CI runs
-{% if forge == 'forgejo' -%}
-every check, and the pre-push hook those of `mise run lint` that a change touches, so give each one:
-{%- else -%}
-only the checks a change touches, so give each one:
-{%- endif %}
-
-- `sources`: every file it reads. A missing source is a check that silently does not run. A source that starts with a
-  wildcard, such as `**/*.ts`, stops at documents and agent files: when the check reads those, name `docs/**`,
-  `.omp/**`, `.github/**` or `**/*.md` too.
-- `enable_tools`: the tools from `[tools]` it runs with, or `[]` for none, so that CI installs no others. Give it to the
-  tasks in its `depends` as well.
-- `vars = { system_packages = "apt:libpq-dev" }`: the same for the packages from `[bootstrap.packages]`, separated by
-  spaces, or `""` for none. Give it to the tasks in its `depends` too.
-
-Editing a check's task or the version of its tool also runs it; editing a comment in `mise.toml` runs none of the
-project's own checks.
 
 ## The standard layout
 
@@ -133,10 +150,10 @@ project better, change `scripts/check-layout.sh` and this section to match it.
 
 ## Verification
 
-- The evidence for a change is a pass from each `ci:<name>` check whose `sources` cover the files you changed. Run each
-  one once, and again only when its inputs changed or it failed. CI runs the rest. `mise tasks info ci:<name>` shows a
-  check's `sources`.
-- **Only a test that ran is evidence.** While `mise run test` fails with "No tests are defined", nothing is verified: define
+- The evidence for a change is a pass from each check whose `sources` cover the files you changed. Run each one once, with
+  `{{ run }} ci:<name>`, and again only when its inputs changed or it failed. CI runs the rest. `mise tasks info ci:<name>`
+  shows a check's `sources`.
+- **Only a test that ran is evidence.** While `{{ run }} test` fails with "No tests are defined", nothing is verified: define
   the tests, or say that the project has none, as the
   [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#define-the-tests)
   shows. When a tool is missing, the setup fails or a run reaches its time limit, no test failed either: fix that first,

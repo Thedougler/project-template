@@ -248,7 +248,7 @@ alone:
 
 | Comes with the template | Written by the project |
 |---|---|
-| [The standard tasks](#the-standard-tasks), and the workflow, shell, Markdown, prose, secret and task checks (`.config/mise/conf.d/template.toml`) | Tools, checks, `setup:project`, and what it adds to the standard tasks, in `mise.toml` |
+| [The standard tasks](#the-standard-tasks), and the workflow, shell, Markdown, prose, secret and task checks (`.config/mise/conf.d/template.toml`), and [`./r`](#short-results), which shortens their output (`r`, `.config/mise/config.r.toml`) | Tools, checks, `setup:project`, and what it adds to the standard tasks, in `mise.toml` |
 | [The linter and formatter tasks](#linters-and-formatters), CI, the image build, [the Git hooks](#git-hooks), the dev container check, [the issue and pull request templates](#issue-and-pull-request-templates) and Renovate's config (`.github/`, and `.forgejo/` for [CI on Forgejo](#forgejo-or-github)) | `README.md`, `GLOSSARY.md`, [its list of accepted words](#documentation-checks), and `AGENTS.md`'s overview, commands and own checks |
 | [How releases are made](#releases) (`release-please-config.json`), in a private project | Its version (`.release-please-manifest.json`) and `CHANGELOG.md`, which release-please writes |
 | The dev container, `scripts/`, and [what Paseo runs](#paseo-worktrees) (`paseo.json`, `.worktreeinclude`), apart from [a project's additions](#extend-the-workspace) | `.gitignore`, which starts with the usual caches, build outputs and `.env` files |
@@ -375,7 +375,7 @@ place. When another layout suits the project better, change `scripts/check-layou
 | Code | `src/`, or `packages/<name>/` for several packages | A folder with its own manifest, such as `go.mod`, `package.json`, `project.godot` or `*.csproj`, is a package too, under any name. Go's packages stay where Go has them, and so does the GDScript and C# of a `project.godot` in the root. What is in an `addons/` folder can stay as it is |
 | Files a platform serves or installs | the folder the platform fixes: `public/`, `static/`, `assets/`, `web/`, OpenWrt's `htdocs/`, `ucode/` and `root/` | |
 | Tests | `tests/`; slow end-to-end tests in `tests/e2e/` | Go's tests and a package's unit tests stay beside the code they test |
-| Scripts, for CI too | `scripts/` | |
+| Scripts, for CI too | `scripts/`, apart from [`r`](#short-results) in the root | |
 | Tasks and tools | `mise.toml`, `.config/mise/` | |
 
 CI relies on it. A source that starts with a wildcard, such as `**/*.ts`, covers the code but stops at the files that
@@ -424,6 +424,48 @@ The check `ci:tasks` fails when:
 - An image is on a registry that the homelab's runners don't cache. Every job would pull it from the internet. The
   variable `CI_CACHED_REGISTRIES` on the runner lists the cached registries; on a machine without it, the check skips
   this rule. The runner also points mise, npm, uv, pip, Go, and apt at its caches. A project configures none of them.
+
+### Short results
+
+`./r` runs the same tasks and prints only what you act on, so that an agent doesn't have to read a build log:
+
+| Command | Does |
+|---|---|
+| `./r` | every check, as `mise run ci` |
+| `./r setup` | [the setup](#setup), also where mise is missing |
+| `./r test [target]`, `./r lint`, `./r build`, `./r fmt` | that task. Only `fmt` rewrites your sources |
+| `./r ci:<name>` | one check. `test:<name>` and `fmt:<name>` work too |
+| `./r log <task> [page]` | 20 lines of the task's last log |
+
+When everything passes, you get one line, such as `ok ci: 12 passed, 2 skipped`. It counts tasks. After a failure, you get
+the task with its exit status and at most five lines that say why. The last line is the command for more detail:
+
+```text
+failed ci:test: exit 1
+  packages/cart/tests/test_cart.py:5: AssertionError
+  more: ./r log ci:test 2
+not run: ci:lint ci
+```
+
+| Result | Means |
+|---|---|
+| `failed` | the task ran and found a problem |
+| `blocked` | the task couldn't start, such as when a tool is missing, so nothing was verified |
+| `skipped` | nothing that the task reads changed since it last passed, or it isn't for this machine |
+| `not run` | mise stopped after the failure, as `mise run` does. Run `./r` again after the fix |
+
+- **The result comes from mise**, never from the text of the output. `./r` returns the exit status of the task.
+- **`./r` ignores the filters of a Git hook and of CI**, `CHECK_STAGED` and `CI_BASE`, so it always checks every file.
+- **mise keeps the logs** outside the project, in a file that only you can read. There is one for each task and checkout, of
+  at most 4 MiB, and the next run replaces it.
+- **Secrets show as `[redacted]`**, in the output and in the logs. This covers the values of at least four characters in
+  the variables that `redactions` names in `.config/mise/config.r.toml`, such as `*TOKEN` and `*PASSWORD`. Add the name of
+  any other secret there. mise doesn't hide a secret that a task reads from a file or a server.
+- **To debug a task**, use `mise run <task>`, which prints everything as before.
+
+A project that already has a file or folder named `r` keeps it. Copier then answers `false` to `r_command` and reports the
+collision. Without `./r`, the project's `AGENTS.md` has the `mise run` commands. To get `./r` later, rename yours, then run
+`copier update --defaults --data r_command=true` as in [Template updates](#template-updates).
 
 ### Give a check a bigger runner
 

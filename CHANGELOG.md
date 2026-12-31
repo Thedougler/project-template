@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.10.2...2.11.0) (2026-12-31)
+
+
+### Features
+
+* ./r runs a project's checks and prints only what to act on ([#82](https://git.nickdavenock.pro/Thedougler/repo-template/issues/82)) ([615a61a](https://git.nickdavenock.pro/Thedougler/repo-template/commit/615a61a628032ab79be0db625f429682f3d74919))
+
 ## [2.10.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.10.1...2.10.2) (2026-12-31)
 
 

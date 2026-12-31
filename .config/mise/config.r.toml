@@ -1,0 +1,15 @@
+# What `./r` adds to a run, with `MISE_ENV=r`. A plain `mise run` doesn't read this file, so its output stays as it is.
+# mise keeps the output of each task's last run, 4 MiB at most, for this checkout alone and readable by you alone.
+# `mise tasks log <task>` prints it, as `./r log` does a page at a time.
+# Context7: /jdx/mise, "task.logs", "redactions", "config environments"
+
+# The variables whose values show as [redacted] in the output and in the logs. Name any other secret of the project here.
+# mise hides only what it sets itself, so `r` reads these names too, and passes on the values it finds in your shell.
+# https://github.com/jdx/mise/blob/main/crates/mise-util/src/redactions.rs (each line of a value counts)
+redactions = ["*TOKEN", "*SECRET", "*PASSWORD", "*API_KEY", "*ACCESS_KEY", "*PRIVATE_KEY"]
+
+[vars]
+shell_secrets = { value = "{{ env.R_SECRETS | default(value='') }}", redact = true }
+
+[settings]
+task.logs = true
