@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.11.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.1...2.11.2) (2026-12-31)
+
+
+### Documentation
+
+* the factory doesn't write tests for a docs-only issue ([#87](https://git.nickdavenock.pro/Thedougler/repo-template/issues/87)) ([785bedd](https://git.nickdavenock.pro/Thedougler/repo-template/commit/785beddbde490f83da97b1f53db6a510c65748d1))
+
+## [2.11.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.0...2.11.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* a crash of Godot while it quits no longer fails a complete export ([#85](https://git.nickdavenock.pro/Thedougler/repo-template/issues/85)) ([d7ba0c1](https://git.nickdavenock.pro/Thedougler/repo-template/commit/d7ba0c1d647079862919fa2334f9d5fb3ab4f646))
+
 ## [2.11.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.10.2...2.11.0) (2026-12-31)
 
 

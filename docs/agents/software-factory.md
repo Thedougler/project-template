@@ -35,7 +35,7 @@ Add each of these labels that applies:
   - `p2`: normal. An issue with no level ranks the same, so leave it off.
   - `p3`: can wait until nothing else is queued.
 - `blocks-merging`: a check fails on the default branch, which blocks every pull request. Goes before every level.
-- `docs-only`: changes only documentation or agent instructions. The factory then skips the run that writes tests.
+- `docs-only`: changes only documentation or agent instructions. The factory then doesn't write tests for the issue.
 
 Write the body in the sections of the matching form in `.github/ISSUE_TEMPLATE/`, each field's label as a `###` heading. Read the file itself, because neither `fgj` nor `gh` offers the forms. A project without one uses [the account's](https://github.com/Thedougler/.github/tree/main/.github/ISSUE_TEMPLATE). The agent that resolves the issue starts from this text alone:
 
