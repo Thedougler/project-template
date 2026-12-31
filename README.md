@@ -45,7 +45,7 @@ Answer `github` when the project:
 
 | | `forgejo` | `github` |
 |---|---|---|
-| CI | `.forgejo/workflows/ci.yml` runs every check, on the runner `linux` | `ci.yml` in `.github/workflows/` runs [the checks a change touches](#template-updates) |
+| CI | `.forgejo/workflows/ci.yml` runs [the checks a change touches](#what-ci-runs), on the runner `linux` | `ci.yml` in `.github/workflows/` runs [the same](#what-ci-runs) |
 | Images | none. homelab-ops' [`image-builds`](https://github.com/Thedougler/homelab-ops/blob/main/docs/services/image-automation.md#images-on-forgejo) builds an app's image | `devcontainer.yml`, and with the answer `image`, `image.yml` |
 | [Releases](#releases) | a version tag, a release and a changelog. An image has only its `main-*` tags | the same, and the version as a tag on the project's image |
 | Issues for agents | [`fgj`](https://codeberg.org/romaintb/fgj), Forgejo's counterpart of `gh` | `gh` |
@@ -277,9 +277,11 @@ To update by hand:
 mise exec pipx:copier -- copier update --defaults
 ```
 
-On GitHub, `ci.yml` starts out calling a reusable workflow, [project-ci](https://github.com/Thedougler/.github/blob/main/.github/workflows/project-ci.yml).
-When the project needs different CI, replace that call with jobs of its own. The reusable workflow does the least work
-that proves a change:
+## What CI runs
+
+On Forgejo, `ci.yml` runs the checks that `scripts/ci-plan.sh` picks. On GitHub, it starts out calling a reusable workflow,
+[project-ci](https://github.com/Thedougler/.github/blob/main/.github/workflows/project-ci.yml). When the project needs different
+CI, edit the first, or replace that call with jobs of its own. Both do the least work that proves a change:
 
 - **No workflow for text alone.** [The Git hooks](#git-hooks) check it, hook scripts included. Changes confined to root Markdown,
   `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/`, `LICENSE`, agent settings or editor settings skip CI and image
@@ -293,14 +295,32 @@ that proves a change:
 - **Only the system packages those checks need**, when [every one of them lists its packages](#limit-the-system-packages-of-a-check).
 - **Only the changed files** for the shell, Markdown, prose and secret checks. After a new version of the tool or
   its config, they read every file, except [the prose check](#documentation-checks).
-- **Nothing twice.** Each push to a pull request compares the merge commit with the one that last passed on the
-  same base. Without that commit, CI compares with the base. On `main`, CI keeps changes left unchecked by
-  failed runs and skips the tree the pull request already checked. A manual run checks everything.
+- **Nothing twice.** CI compares with commits that already passed, which differ between
+  [Forgejo](#the-commits-that-forgejo-compares-with) and [GitHub](#the-commits-that-github-compares-with). On `main`, it
+  keeps changes left unchecked by failed runs. A manual run checks everything.
 - **The newest commit only.** A newer push cancels the older check run, on `main` too. The newer run checks every change
   since the last green one, so a cancelled commit has no result of its own. An image build on `main` that has started
   finishes, and the newest commit replaces a build that still waits.
 
-Each run's summary says which checks ran and why, and which stayed out because only files outside the code changed.
+### The commits that Forgejo compares with
+
+A check stays out when nothing it reads or runs with changed since one of these commits:
+
+| Run | Compares with |
+|---|---|
+| Pull request | the commit where its branch left `main`, and its own newest earlier commit that passed |
+| Push to `main` | the newest earlier commit of `main` that passed, and the head of the pull request it merges, if that passed |
+
+So a release, or a merge whose pull request was behind `main` by only a release, runs none of the slow checks again. Every
+check runs when the last 20 commits of `main` have no green run, when `ci.yml` or `scripts/ci-plan.sh` changed, and when
+Forgejo's API doesn't answer. The **Plan** step logs the commits, and the reason each check runs.
+
+### The commits that GitHub compares with
+
+Each push to a pull request compares the merge commit with the one that last passed on the same base. Without that
+commit, CI compares with the base. A push to `main` compares with its last green run, and runs nothing when the pull
+request already checked the same tree. Each run's summary says which checks ran and why, and which stayed out because only
+files outside the code changed.
 
 For checks that need another runner, pass a task pattern such as `router:*` in `plan-only`. The job selects those
 tasks without running them. In a dependent job, use `contains(fromJSON(needs.ci.outputs.selected), 'router:build')`
@@ -713,8 +733,9 @@ mise exec pipx:copier -- copier update --defaults --data private=true
 To change CI for one project, edit the workflows in that project. To change what every project starts with, edit
 `Thedougler/repo-template`:
 
-- **For projects on Forgejo**, in `.forgejo/workflows/ci.yml`. Each project gets the change with its next
-  [template update](#template-updates).
+- **For projects on Forgejo**, in `.forgejo/workflows/ci.yml` and `scripts/ci-plan.sh`. Each project gets the change with
+  its next [template update](#template-updates). The part of the script between the `The selection` comments is in
+  `project-ci.yml` too, so change both.
 - **For projects on GitHub**, in `.github/workflows/project-ci.yml`. The pull request's `ci / test` tests it. After the
   merge, run this command in a checkout of the template:
 

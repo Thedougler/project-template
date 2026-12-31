@@ -10,7 +10,7 @@ node = "26.15.1"
 # For ci:prose, and on PATH for you and for the Vale plugin's skills, hooks and MCP server, which need 3.32 or later.
 "aqua:vale-cli/vale" = "3.33.2"
 # Forgejo's command for issues and pull requests, with the commands of GitHub's `gh` (docs/agents/issue-tracker.md).
-# `setup:fgj` signs it in. No check runs it, so CI leaves it out (MISE_DISABLE_TOOLS). This is a commit after 0.7.0, whose
+# `setup:fgj` signs it in. No check runs it, so CI leaves it and Go out. This is a commit after 0.7.0, whose
 # label flags fail on an organization's labels. Built from source, for which Go is here: the commit has no release, and
 # mise's backend `forgejo:` would send FORGEJO_TOKEN, the token of our own server, to Codeberg.
 # Context7: /jdx/mise, "go backend"
@@ -93,8 +93,8 @@ depends = ["fmt:*"]
 description = "Every check CI runs"
 depends = ["ci:*"]
 
-# Each shared check names the only tools (`enable_tools`) and system packages (`vars.system_packages`, which project-ci.yml
-# reads) of the project it runs with, so CI installs nothing else for it, and reads only the files that changed where it
+# Each shared check names the only tools (`enable_tools`) and system packages (`vars.system_packages`, which CI's
+# plan reads) of the project it runs with, so CI installs nothing else for it, and reads only the files that changed where it
 # judges each file alone (scripts/changed-files.sh). Such a check, and the one that reads the commits, has `outputs = []`:
 # mise would otherwise take a pass over some files, or over fewer commits, for a pass over all of them.
 # Context7: /jdx/mise, "task enable_tools" and "outputs freshness"

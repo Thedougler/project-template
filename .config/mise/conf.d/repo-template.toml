@@ -49,8 +49,8 @@ fi
 # The tools are in shared/mise.toml. `outputs = []`, because a test that you ask for by name always runs.
 
 [tasks."test:plan"]
-description = "project-ci.yml picks the tasks that a change touches"
-sources = [".github/workflows/project-ci.yml", "shared/test-plan.sh", "shared/mise.toml", "shared/run.sh"]
+description = "CI picks the tasks that a change touches, on GitHub and on Forgejo"
+sources = [".github/workflows/project-ci.yml", "scripts/ci-plan.sh", "shared/test-plan.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-plan.sh"

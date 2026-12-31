@@ -210,6 +210,7 @@ _exclude:
     {% else %}
     /.forgejo
     /scripts/close-parents.mjs
+    /scripts/ci-plan.sh
     {% endif %}
   # The job that makes the releases works in private repositories only. A project gets the `.jinja` of each file: the one
   # beside it, without the suffix, is this repository's own, and Copier leaves it out.
