@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.4](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.3...2.8.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* a project without tests fails them, instead of passing ([#69](https://git.nickdavenock.pro/Thedougler/repo-template/issues/69)) ([018e40e](https://git.nickdavenock.pro/Thedougler/repo-template/commit/018e40eea5de584511a3fbe6de162c25e6ace9c6))
+
 ## [2.8.3](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.2...2.8.3) (2026-12-31)
 
 
