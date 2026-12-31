@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.5](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.4...2.11.5) (2026-12-31)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency vale-cli/google to v0.9.0 ([#95](https://git.nickdavenock.pro/Thedougler/repo-template/issues/95)) ([8709fcf](https://git.nickdavenock.pro/Thedougler/repo-template/commit/8709fcf20130852a3d82b5764bf0e4321ab948a8))
+
 ## [2.11.4](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.3...2.11.4) (2026-12-31)
 
 
