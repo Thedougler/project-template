@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.9.0...2.10.0) (2026-12-31)
+
+
+### Features
+
+* a check that reads every file leaves the others their base, and image paths are an answer ([#75](https://git.nickdavenock.pro/Thedougler/repo-template/issues/75)) ([a21c4e5](https://git.nickdavenock.pro/Thedougler/repo-template/commit/a21c4e55c7cec84d03238c28bea43341179af0f7))
+
 ## [2.9.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.8.4...2.9.0) (2026-12-31)
 
 

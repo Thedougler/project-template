@@ -46,6 +46,15 @@ deploy:
   when: "{{ image }}"
   help: Should the homelab run this image? (its first release files one issue in homelab-ops)
 
+# An answer and not an edit of image.yml, so that an update can change the default list without a conflict.
+# Context7: /copier-org/copier, "update changing one answer via data", "question type yaml validator"
+image_paths:
+  type: yaml
+  default: "[]"
+  when: "{{ image and forge == 'github' }}"
+  help: Which files start an image build? (a list for the `paths` filter of image.yml; empty for all but documents, tests and agent files)
+  validator: "{% if image_paths is string or image_paths is mapping or image_paths is not iterable %}Give a list, such as [Dockerfile, 'src/**']{% endif %}"
+
 # Nick's new projects are private, so they get the search tools by default. A public project answers no, because the file
 # holds an internal URL. An update keeps the recorded answer.
 private:

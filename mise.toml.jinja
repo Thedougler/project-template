@@ -6,7 +6,7 @@
 # Each check is a task named `ci:<name>` that lists every file it reads as `sources`. CI runs a check only when a change
 # touches one of them, or the check's own task or tools here. `enable_tools` names the [tools] a check runs with, and
 # `vars = { system_packages = "apt:<name>" }` its system packages, so CI installs no others for it. What several checks
-# need first (`setup:deps`, `build`) is a plain task they name in `depends`: it runs once, and only when a check needs it.
+# need first (`setup:deps`, `build`) is a plain task they name in `depends`. CI can run it twice, so let it skip what is done.
 #
 # The standard tasks (`setup`, `ci` and the others) and the shared workflow, shell, Markdown, prose, secret and task
 # checks are in .config/mise/conf.d/template.toml. The project's own setup steps are a task named `setup:project` here.

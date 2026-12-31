@@ -344,8 +344,8 @@ Forgejo's API doesn't answer. The **Plan** step logs the commits, and the reason
 ### The commits that GitHub compares with
 
 Each push to a pull request compares the merge commit with the one that last passed on the same base. Without that
-commit, CI compares with the base. A push to `main` compares with its last green run, and runs nothing when the pull
-request already checked the same tree. Each run's summary says which checks ran and why, and which stayed out because only
+commit, CI compares with the base. A push to `main` compares with the last green one of its 100 newest runs, or
+runs every check without one. It runs nothing when the pull request already checked the same tree. Each run's summary says which checks ran and why, and which stayed out because only
 files outside the code changed.
 
 For checks that need another runner, pass a task pattern such as `router:*` in `plan-only`. The job selects those
@@ -385,8 +385,10 @@ those too, name them: `docs/**`, or `**/*.md`. The image build leaves out the sa
 To keep slow tests out of most changes, give them their own check, such as `ci:e2e`, whose `sources` are the code they
 run and `tests/e2e/**`. A test runner with test impact analysis, which runs only the tests a change affects, finds the
 commit to compare with in `CI_BASE`. With Vitest, that is `vitest run ${CI_BASE:+--changed "$CI_BASE"}`. `CI_BASE` is
-empty when a check has to run in full. That happens in a run of everything, and after a change to a check's task, tools
-or setup. A lockfile changes every test too, so add yours to Vitest's defaults in `test.forceRerunTriggers`:
+empty when a check has to run in full. That happens in a run of everything, and after a change to the check's own task,
+tools or setup. The other checks of that run still get the commit, so a new version of a tool doesn't have
+[the prose check](#documentation-checks) read every document. A lockfile changes every test too, so add yours to Vitest's
+defaults in `test.forceRerunTriggers`:
 `[...configDefaults.forceRerunTriggers, "**/package-lock.json"]`.
 
 ## The standard tasks
@@ -1064,6 +1066,24 @@ brings projects nothing new.
    # yamllint disable-line rule:line-length
    image: ghcr.io/thedougler/<project>:<tag>@sha256:<digest> # {"$imagepolicy": "flux-system:<project>"}
    ```
+
+### Choose what starts an image build
+
+By default, every change starts a build, except one to only documents, agent files, tests or the config of the checks. When
+few files go into the image, name them in the Copier answer `image_paths`:
+
+```sh
+mise exec pipx:copier -- copier update --defaults --data 'image_paths=[Dockerfile, "src/**", "!src/**/*_test.go"]'
+```
+
+- **The list is GitHub's own [`paths` filter](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore).**
+  `!` leaves files out, and of the patterns that match a file, the last one decides. A change to `image.yml` itself always
+  starts a build.
+- **An update keeps your list,** because it's in `.copier-answers.yml`. To return to the default, answer `[]`.
+- **If you edited the list in `image.yml`,** move it to the answer and take the template's version of the file. An edited
+  list conflicts with every update that changes the default.
+
+### Release tags
 
 Every run pushes `sha-<12 hex>`. A push to main (or a dispatch on main) also pushes the immutable release tag `main-<12 hex>-<commit unix time>`, which Flux picks up by the timestamp and delivers through a pull request to homelab-ops. Only the release tag is delivered.
 For rollback and pinning, see homelab-ops' `runbooks/image-automation.md`. For all the onboarding steps, see "Onboarding a project" in homelab-ops' `docs/services/image-automation.md`.

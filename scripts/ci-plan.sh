@@ -177,12 +177,13 @@ runner() { # the names of the tasks, one a line
 }
 
 # The tasks (none: nothing runs), their tools and system packages (empty: all of them, "none": none), the tools to leave out
-# when all are installed, the commit whose changed files are all a check has to read (empty: every file), and a list of
-# the runner that the job `heavy` runs them on (empty: the job `ci` does).
+# when all are installed, the commit whose changed files are all that these tasks have to read (empty: every file), the tasks
+# that have to read every file all the same, and a list of the runner that the job `heavy` runs them on (empty: the job `ci`
+# does).
 asked='[]'
 finish() {
-  printf '%s\n' "run=$([ -n "$1" ] && echo true || echo false)" "tasks=$1" "tools=$2" "packages=$3" "disable=$4" "since=$5" \
-    "runners=$asked" >>"$GITHUB_OUTPUT"
+  printf '%s\n' "run=$([ -n "$1$6" ] && echo true || echo false)" "tasks=$1" "tools=$2" "packages=$3" "disable=$4" "since=$5" \
+    "full=$6" "runners=$asked" >>"$GITHUB_OUTPUT"
   exit 0
 }
 everything() { # why
@@ -190,7 +191,7 @@ everything() { # why
   [ -n "$head" ] || head=$(config . HEAD)
   # shellcheck disable=SC2053 # a glob
   runner "$(jq -r '.tasks[] | select(.hide | not) | .name' <<<"$head" | while read -r name; do [[ $name != $TASKS ]] || echo "$name"; done)"
-  finish "$TASKS" "" "" "$(disabled "$(jq '[.tasks[] | {enable, tools: (.tools // {} | keys)}]' <<<"$head")")" ""
+  finish "$TASKS" "" "" "$(disabled "$(jq '[.tasks[] | {enable, tools: (.tools // {} | keys)}]' <<<"$head")")" "" ""
 }
 
 # Whether ci.yml's run for an event on a commit was green: its job `ci`, and `heavy` if there was one. The list of
@@ -263,11 +264,13 @@ done
 
 picked=$(jq 'def runs($name): any(.picked[]; .name == $name and .why);
   . as $picks | .[0].picked | map(select(.name as $name | all($picks[]; runs($name))))' <<<"$picks")
-[ "$picked" != '[]' ] || { echo "Nothing to run: no \`$TASKS\` task reads what changed." && finish "" none none "" ""; }
+[ "$picked" != '[]' ] || { echo "Nothing to run: no \`$TASKS\` task reads what changed." && finish "" none none "" "" ""; }
 jq -r '.[] | "- `\(.name)`: \(.why)"' <<<"$picked"
 requires
-# A check that reads only what changed can count from any of the bases that its tools and its task are the same at.
-since=$(jq -r --argjson names "$(jq '[.[].name]' <<<"$picked")" \
-  'first(.[] | select(any(.picked[]; .full and (.name | IN($names[]))) | not) | .base) // ""' <<<"$picks")
+# A check that reads only what changed can count from any of the bases that its tools and its task are the same at. So the
+# base is the first where that holds for all of them. Without one, it is the first, and those it does not hold for read every file.
+base=$(jq -c --argjson names "$(jq '[.[].name]' <<<"$picked")" 'map({base, full: [.picked[] | select(.full) | .name | select(IN($names[]))]})
+  | first(.[] | select(.full == [])) // .[0]' <<<"$picks")
 runner "$(jq -r '.[].name' <<<"$picked")"
-finish "$(jq -r '[.[].name] | sort | join(" ::: ")' <<<"$picked")" "$tools" "$packages" "$(disabled "$(jq '[.[].chain[] | {enable, tools}]' <<<"$picked")")" "$since"
+finish "$(jq -r --argjson base "$base" '[.[].name] - $base.full | sort | join(" ::: ")' <<<"$picked")" "$tools" "$packages" \
+  "$(disabled "$(jq '[.[].chain[] | {enable, tools}]' <<<"$picked")")" "$(jq -r .base <<<"$base")" "$(jq -r '.full | sort | join(" ::: ")' <<<"$base")"
