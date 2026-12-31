@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.10.1...2.10.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* checks no longer read deleted files or split names with spaces ([#79](https://git.nickdavenock.pro/Thedougler/repo-template/issues/79)) ([15c36d6](https://git.nickdavenock.pro/Thedougler/repo-template/commit/15c36d66b3a879a89e1041da17123c71e940cf12))
+
 ## [2.10.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.10.0...2.10.1) (2026-12-31)
 
 
