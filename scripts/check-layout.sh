@@ -3,7 +3,7 @@
 # layout"). CI relies on it: a change to documents or agent files runs no check of the code. It reads names only.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-git -c core.quotePath=false ls-files | awk -F/ '
+git -c core.quotePath=false ls-files --cached --others --exclude-standard | awk -F/ '
   function misplaced(path, place) {
     if (path in seen) return
     seen[path] = 1

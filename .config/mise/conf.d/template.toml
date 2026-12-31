@@ -156,7 +156,7 @@ if [ -d .github/workflows ]; then
   actionlint
   zizmor --offline --no-progress --min-severity medium .github/
 fi
-files=$(git ls-files '.forgejo/workflows/*.yml' '.forgejo/workflows/*.yaml')
+files=$(git ls-files --cached --others --exclude-standard '.forgejo/workflows/*.yml' '.forgejo/workflows/*.yaml')
 if [ -n "$files" ]; then
   config=.github/actionlint.yaml
   [ -f "$config" ] || config=
@@ -179,7 +179,7 @@ set -e
 files=$(mktemp)
 trap 'rm -f "$files"' EXIT
 scripts/changed-files.sh ':(glob)**/.shellcheckrc' .config/mise/conf.d/template.toml -- . >"$files"
-xargs -0 -r git grep -nIE '^#!.*[/ ](sh|bash|dash)( |$)' -- <"$files" | sed -n 's/:1:.*//p' | xargs -r shellcheck
+xargs -0 -r git grep --untracked -nIE '^#!.*[/ ](sh|bash|dash)( |$)' -- <"$files" | sed -n 's/:1:.*//p' | xargs -r shellcheck
 """
 
 [tasks."ci:markdown"]
@@ -218,7 +218,7 @@ run = 'gitleaks git --no-banner --redact --verbose --log-opts="${CI_BASE:+--diff
 description = "Install the styles .vale.ini pins, for ci:prose, where there is a README.md or docs/ has Markdown"
 enable_tools = ["aqua:vale-cli/vale"]
 vars = { system_packages = "" }
-skip_if = "[ -z \"$(git ls-files README.md 'docs/*.md')\" ] || { [ -d .vale/styles/Google ] && [ -d .vale/styles/ai-tells ] && [ -d .vale/styles/Prompts ] && [ -f .vale/styles/config/dictionaries/techterms.dic ] && cmp -s .vale.ini .vale/synced.ini; }"
+skip_if = "[ -z \"$(git ls-files --cached --others --exclude-standard README.md 'docs/*.md')\" ] || { [ -d .vale/styles/Google ] && [ -d .vale/styles/ai-tells ] && [ -d .vale/styles/Prompts ] && [ -f .vale/styles/config/dictionaries/techterms.dic ] && cmp -s .vale.ini .vale/synced.ini; }"
 # A runner names its cache of GitHub's releases in HTTP_CACHE. There Vale reads a copy of .vale.ini with the cache's URLs, so
 # that a job doesn't fail when GitHub does. The copy is beside .vale.ini because StylesPath is relative to it.
 # Context7: /websites/vale_sh, "Packages naming a package"

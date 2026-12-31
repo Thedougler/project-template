@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.10.0...2.10.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* local checks read files that Git doesn't track yet ([#77](https://git.nickdavenock.pro/Thedougler/repo-template/issues/77)) ([47415f9](https://git.nickdavenock.pro/Thedougler/repo-template/commit/47415f9c86f0d80be522896fb7b043eb94a71783))
+
 ## [2.10.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.9.0...2.10.0) (2026-12-31)
 
 

@@ -1,15 +1,15 @@
 [tasks."ci:ruff"]
-description = "Lint the Python files in Git and check their formatting with Ruff"
+description = "Lint the Python files and check their formatting with Ruff"
 sources = ["**/*.py", "**/*.pyi", "ruff.toml", ".config/mise/conf.d/starter-ruff.toml", ".config/mise/conf.d/template.toml"]
 enable_tools = []
 vars = { system_packages = "" }
 tools = { "aqua:astral-sh/ruff" = "0.17.8" }
 run = [
-  "git ls-files -z '*.py' '*.pyi' | xargs -0 -r ruff check --",
-  "git ls-files -z '*.py' '*.pyi' | xargs -0 -r ruff format --check --",
+  "git ls-files --cached --others --exclude-standard -z '*.py' '*.pyi' | xargs -0 -r ruff check --",
+  "git ls-files --cached --others --exclude-standard -z '*.py' '*.pyi' | xargs -0 -r ruff format --check --",
 ]
 
 [tasks."fmt:ruff"]
-description = "Fix the formatting of the Python files in Git with Ruff"
+description = "Fix the formatting of the Python files with Ruff"
 tools = { "aqua:astral-sh/ruff" = "0.17.8" }
-run = "git ls-files -z '*.py' '*.pyi' | xargs -0 -r ruff format --"
+run = "git ls-files --cached --others --exclude-standard -z '*.py' '*.pyi' | xargs -0 -r ruff format --"

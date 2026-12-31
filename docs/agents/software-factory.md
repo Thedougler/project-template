@@ -47,11 +47,12 @@ Write one issue per pull request, and put small related changes in one. To set a
 
 ## Deliver the change
 
-1. Open the pull request with `Closes #<n>` in its body. Title it as a [Conventional Commit](https://www.conventionalcommits.org), such as `fix: …`: in a repository with `release-please-config.json`, `fix` releases a patch version, `feat` a minor one and `feat!` a breaking change. Keep it a draft while you still push: every push to a ready one pays for another review.
+1. Spare CI: every push starts a run of it. Before you push, run the narrow checks that cover your change locally, and fix what they find. Put related changes in one pull request. Commit each step, but push only when the whole batch is finished.
+2. Open the pull request with `Closes #<n>` in its body. Title it as a [Conventional Commit](https://www.conventionalcommits.org), such as `fix: …`: in a repository with `release-please-config.json`, `fix` releases a patch version, `feat` a minor one and `feat!` a breaking change. Keep it a draft while you still push: every push to a ready one pays for another review.
 
    Fill in every part of `.github/pull_request_template.md`, or [the account's](https://github.com/Thedougler/.github/blob/main/.github/pull_request_template.md), also where the skill `pr` has fewer. Under **Evidence**, each acceptance criterion has its own entry, with what you ran on the last commit and the result you saw. List every test or check you loosened, and what you didn't verify. A criterion without evidence is a review finding. After a later push, correct what the body no longer describes.
-2. Mark it ready for review when it's finished. Review starts once CI is green, and the merge gate then merges it within a minute. Leave the merge to the gate.
-3. Follow it with one background watch, `ci-events --pr <n> --until live`, and work on something else meanwhile. The skill `ci-events` says what to do about each line.
+3. Mark it ready for review when it's finished. Review starts once CI is green, and the merge gate then merges it within a minute. Leave the merge to the gate.
+4. Follow it with one background watch, `ci-events --pr <n> --until live`, and work on something else meanwhile. The skill `ci-events` says what to do about each line.
 
 A review that requests changes turns the pull request into a draft. If its status comment shows a fix run, leave the branch to that run. Otherwise answer every finding, by a fix or a reply, in one push. The pull request becomes ready by itself once a review passes.
 

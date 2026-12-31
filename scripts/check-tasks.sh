@@ -47,7 +47,7 @@ done
 # CI installs for a check the system packages it names, and the setup the declared ones: it has to be the same list.
 # mise prints an entry with options as a table of its own: ["apt:curl"].
 # Context7: /jdx/mise, "config get", "task vars"
-declared=$(git ls-files 'mise.toml' '.config/mise/*.toml' | while read -r file; do
+declared=$(git ls-files --cached --others --exclude-standard 'mise.toml' '.config/mise/*.toml' | while read -r file; do
   mise config get -f "$file" bootstrap.packages 2>/dev/null | sed -nE 's/^\[?"([^"]*)"(\]$| *=).*/\1/p' || true
 done)
 while read -r name source; do
@@ -114,11 +114,11 @@ scan() {
 }
 workflows=('.github/workflows/*' '.github/actions/*' '.forgejo/workflows/*' '.forgejo/actions/*')
 found=$(
-  git ls-files "${workflows[@]}" lefthook.yml Dockerfile '*/Dockerfile' | scan calls
-  git ls-files "${workflows[@]}" lefthook.yml Dockerfile '*/Dockerfile' '*.sh' 'mise*.toml' \
+  git ls-files --cached --others --exclude-standard "${workflows[@]}" lefthook.yml Dockerfile '*/Dockerfile' | scan calls
+  git ls-files --cached --others --exclude-standard "${workflows[@]}" lefthook.yml Dockerfile '*/Dockerfile' '*.sh' 'mise*.toml' \
     '.config/mise/*' ':!shared/test-tasks.sh' ':!scripts/check-tasks.sh' | scan versions
   [ -z "${CI_CACHED_REGISTRIES:-}" ] ||
-    git ls-files "${workflows[@]}" Dockerfile '*/Dockerfile' '*.sh' ':!shared/test-tasks.sh' | scan images
+    git ls-files --cached --others --exclude-standard "${workflows[@]}" Dockerfile '*/Dockerfile' '*.sh' ':!shared/test-tasks.sh' | scan images
 )
 [ -z "$found" ] || problem "$found"
 exit "$failed"

@@ -942,11 +942,12 @@ At a commit, every job but `workflows` reads only the staged files. A merge comm
 ## Documentation checks
 
 The checks `ci:markdown` and `ci:prose` read the documentation. CI and [the Git hooks](#git-hooks) read only the files that
-changed, and `mise run lint` reads all of them.
+changed, and `mise run lint` reads all of them. Like the other checks of files, it includes a new file that Git doesn't
+track yet, and leaves out those that `.gitignore` lists.
 
 | Check | Reads | Finds | To fix |
 |---|---|---|---|
-| `ci:markdown` | every `.md` file in Git | Markdown syntax and structure, with [markdownlint](https://github.com/DavidAnson/markdownlint) | run `mise run fmt:markdown`, then correct by hand what it leaves |
+| `ci:markdown` | every `.md` file | Markdown syntax and structure, with [markdownlint](https://github.com/DavidAnson/markdownlint) | run `mise run fmt:markdown`, then correct by hand what it leaves |
 | `ci:prose` | `README.md` and the Markdown in `docs/` | departures from [Google's style guide](https://developers.google.com/style) and AI writing patterns, with [Vale](https://vale.sh) and the styles [Google](https://github.com/vale-cli/Google) and [ai-tells](https://github.com/tbhb/vale-ai-tells). The dictionary [TechTerms](https://github.com/jdkato/techterms) supplies technical words | change the wording; don't exempt the file |
 
 In `ci:prose`, an error fails the check. A warning or a suggestion is advice. After a template update brings new rules, a
