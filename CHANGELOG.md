@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.11.4](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.3...2.11.4) (2026-12-31)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency jdx/mise to v2026.12.23 ([#91](https://git.nickdavenock.pro/Thedougler/repo-template/issues/91)) ([cd6886e](https://git.nickdavenock.pro/Thedougler/repo-template/commit/cd6886e687a1a18a03dc97dc0aa735d6b80bd659))
+* **deps:** update ghcr.io/jdx/mise docker tag to v2026.12.23 ([#92](https://git.nickdavenock.pro/Thedougler/repo-template/issues/92)) ([23ed682](https://git.nickdavenock.pro/Thedougler/repo-template/commit/23ed682d25868969e677b2571fe2efc9eb06663a))
+* **deps:** update jdx/mise-action action to v5.9.0 ([#93](https://git.nickdavenock.pro/Thedougler/repo-template/issues/93)) ([3503be6](https://git.nickdavenock.pro/Thedougler/repo-template/commit/3503be6e7ded171dd5fe130bafb00726be14d5de))
+
 ## [2.11.3](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.2...2.11.3) (2026-12-31)
 
 
