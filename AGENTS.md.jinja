@@ -7,8 +7,13 @@
 you would repeat by hand. When the dev container is slow or lacks something, improve it without being asked, and keep
 working while it builds.
 
-**Reflect before you implement:** call the `reflect` tool with the task, and plan from the decisions, rejected approaches
-and lessons it returns.
+**Fit the solution to the problem.** Over-engineering is just as bad as under-engineering. Solve the whole problem at its
+cause, with the fewest parts that do it. A new abstraction, option, dependency or fallback needs a use in this task, not in
+a possible later one. A shortcut that leaves a requirement or a likely error unhandled is unfinished work.
+
+**Reflect on an ambiguous task:** when the request, the code and the docs leave open what is wanted or which approach to
+take, call the `reflect` tool with that question, and plan from the decisions, rejected approaches and lessons it returns.
+Start a clear task without it.
 
 **Reasonable defaults.** Run software the way it ships: stock settings, all its capabilities on, and free for Nick and
 his agents to change. These are his own projects and a personal homelab, and a service on his LAN or tailnet is private
@@ -56,6 +61,8 @@ mise run setup   # tools, dependencies and agent skills; `scripts/setup.sh` wher
 mise run ci      # every check; `mise run ci:<name>` runs one
 {%- endif %}
 ```
+
+Setup is idempotent and runs when a session starts or resumes. Run it yourself in each worktree that you create.
 
 ## Mandatory Dependency Acquisition
 
@@ -151,6 +158,20 @@ its place. For any other kind of file, see the
 [whole table](https://git.nickdavenock.pro/Thedougler/repo-template#the-standard-layout). When another layout suits the
 project better, change `scripts/check-layout.sh` and this section to match it.
 
+## Code style
+
+[`docs/agents/code-style.md`](docs/agents/code-style.md) has the indentation, line length, formatter, linter and naming
+rules of each language.
+
+**Fix what a linter or formatter finds.** Every finding is in scope, whoever wrote the code and whatever your task is: also
+one that was there before, and all those that a new linter or a template update uncovers.
+
+1. Run `{{ run }} fmt`, which fixes what a tool can, then `{{ run }} lint`, which reads every file. CI and the hooks read
+   some kinds of files only when they change, so an old finding shows up here first.
+2. Fix the code for each finding that is left, in the same pull request, in a commit of its own.
+3. Add an exception only when the linter is wrong: the code is correct, and you can say why. Limit it to that rule on that
+   line, with the reason beside it. An ignored file or folder, a rule turned off and a raised limit hide incorrect code.
+
 ## Verification
 
 - The evidence for a change is a pass from each check whose `sources` cover the files you changed. Run each one once, with
@@ -165,7 +186,7 @@ project better, change `scripts/check-layout.sh` and this section to match it.
   request) and report what you observed. The project's [verify skill](#the-verify-skill) says how. For a bug, show the
   steps that failed before and work now.
 - In a project with a UI, the evidence also includes a screenshot of the rendered result.
-- Do what was asked. List other work worth doing at the end, and leave it.
+- Do what was asked, and [fix what the linters find](#code-style). List other work worth doing at the end, and leave it.
 
 This project's own checks go below this line.
 

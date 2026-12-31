@@ -19,7 +19,7 @@
 {#- What Godot reads: everything in its folder but text for people. In the root, also not what only tools read. #}
 {%- set reads = [in ~ '**/*', '!' ~ in ~ '**/*.md', '!' ~ in ~ '.godot/**'] %}
 {%- if not in %}
-{%- set reads = reads + ['!.*', '!.*/**', '!docs/**', '!CHANGELOG.md', '!paseo.json', '!lefthook.yml', '!release-please-config.json'] %}
+{%- set reads = reads + ['!.*', '!.*/**', '!docs/**', '!CHANGELOG.md', '!paseo.json', '!lefthook.yml', '!release-please-config.json', '!biome.json', '!ruff.toml'] %}
 {%- endif %}
 {%- if net %}
 {%- set code = ['**/*.cs', '**/*.csproj', '**/*.sln', '**/*.slnx', '**/Directory.*.props', '**/Directory.*.targets', '**/packages.lock.json', '**/[Nn]u[Gg]et.[Cc]onfig', '**/.editorconfig', 'global.json', '!**/bin/**', '!**/obj/**', '!**/.godot/**'] %}

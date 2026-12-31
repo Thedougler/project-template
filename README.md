@@ -69,6 +69,39 @@ When a project moves from GitHub to Forgejo, this command swaps its workflows an
 mise exec pipx:copier -- copier update --defaults --data forge=forgejo
 ```
 
+## Code style
+
+A new project has one code style, which its editors, formatters and linters share:
+
+| Files | Indentation | Line length | Formatter and linter | Names |
+|---|---|---|---|---|
+| All, in `.editorconfig` | 2 spaces, UTF-8, LF, a final newline, no trailing spaces | | your editor | |
+| Shell scripts | 2 spaces, and the branches of a `case` indented, as in [Google's style](https://google.github.io/styleguide/shellguide.html) | | shfmt and shellcheck | |
+| Python | 4 spaces | 88 | Ruff | [PEP 8](https://peps.python.org/pep-0008/#naming-conventions) |
+| JavaScript and TypeScript | 2 spaces | 80 | Biome | `camelCase`, `PascalCase` for classes and types |
+| GDScript | tabs | 100 | gdformat and gdlint | [Godot's style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) |
+| C# | 4 spaces | | `dotnet format` | .NET's: `PascalCase`, `_camelCase` for private fields, `I` before an interface |
+
+The linters check the names. A property can also be in `snake_case`, because an API or a file format decides its name.
+Go files and Makefiles use tabs, which `.editorconfig` sets.
+
+- **Fix everything a tool can** with `mise run fmt`. [The commit hook](#git-hooks) formats the shell scripts that you
+  commit.
+- **To change the style**, edit `.editorconfig`, `ruff.toml` or `biome.json`. They belong to the project. An update never
+  changes them. Biome and `dotnet format` read the indentation from `.editorconfig`. For shell scripts, change the options
+  of shfmt in `ci:shell-format` and `fmt:shell`.
+- **When a linter reports something**, fix the code, also when it was there before. Add an exception only when the linter is
+  wrong about correct code, for that one line and with the reason beside it. `AGENTS.md` tells agents the same.
+- **To find what is wrong in older scripts**, run `mise run lint`, which reads every file. CI reads only the scripts that a
+  change touches, so the update that brings `ci:shell-format` can merge before you fix them.
+
+Agents read the style of their project in `docs/agents/code-style.md`, which lists only the languages that it has answers
+for.
+
+[The setup](#setup) installs every formatter and linter here, with Vale's styles. It runs when a session of omp or Claude
+Code starts or resumes, so a new linter that an update brings is there without a command. A second setup doesn't change anything.
+In a worktree that you create during a session, run `mise run setup` yourself.
+
 ## Linters and formatters
 
 The template reads the project's own files and proposes these answers. `.copier-answers.yml` records them. Copier doesn't
@@ -76,29 +109,30 @@ change the tasks and tools of a project that already has a `mise.toml`: every an
 
 | Copier answer | Found from | What it adds |
 |---|---|---|
-| `python_checks`, `web_checks` | whether there is a `mise.toml` | `ci:python` and `ci:web`, and their `fmt:` tasks |
+| `python_checks`, `web_checks` | whether there is a `mise.toml`, and a `pyproject.toml`, `requirements*.txt` or `package.json` up to three folders down | the checks of each language, and their `fmt:` tasks |
 | `toolchain` | version files, `packageManager` and lockfiles | the runtime and package managers, in `.config/mise/conf.d/toolchain.toml` |
 | `package_roots` | lockfiles up to three folders down | the setup of each package, in `.config/mise/config.setup.toml` |
 | `godot`, `godot_root` | a `project.godot` up to three folders down | [the Godot profile](#godot), in `.config/mise/conf.d/with-godot.toml` |
 
-With the default answer `installed`, `ci:python` runs Ruff and Black, and `ci:web` runs ESLint, Biome and Prettier. Each
+A project without any of those files starts with the answers `ruff` and `biome`, so its first file is already checked. One
+that has a manifest gets `installed`: `ci:python` runs Ruff and Black, and `ci:web` runs ESLint, Biome and Prettier. Each
 runs in every package whose manifest names it, at the version its lockfile holds. One formatter works at a time. Black
 goes before Ruff, and Prettier before Biome. Prettier also checks `.svelte`, `.vue` and `.astro` files when it supports
 them itself or through a plugin. Ruff formats Python files and notebooks, not the Python in Markdown. A project
 that declares none of them runs none, and any other language works as before through the `ci:<name>` tasks in
 `mise.toml`.
 
-A new project can start from a config instead:
+These answers come with a config and a pinned version of the tool:
 
 | Answer | Starts with |
 |---|---|
-| `python_checks=ruff` | Ruff lint, import order and formatting, with `ruff.toml` |
+| `python_checks=ruff` | Ruff lint, names, import order and formatting, with `ruff.toml` |
 | `python_checks=black` | Black with its defaults |
-| `web_checks=biome` | Biome lint and formatting for JavaScript and TypeScript, with `biome.json` |
+| `web_checks=biome` | Biome lint, names, import order and formatting for JavaScript and TypeScript, with `biome.json` |
 | `web_checks=eslint` | ESLint for JavaScript, with `eslint.config.mjs` |
 
 ```sh
-mise exec pipx:copier -- copier copy --data python_checks=ruff --data web_checks=biome https://git.nickdavenock.pro/Thedougler/repo-template.git .
+mise exec pipx:copier -- copier copy --data python_checks=black --data web_checks=eslint https://git.nickdavenock.pro/Thedougler/repo-template.git .
 ```
 
 A starter never replaces a config the project has. Once the project declares the tool itself, change the answer to
@@ -131,7 +165,7 @@ means C#. To choose yourself, give the answers:
 mise exec pipx:copier -- copier update --defaults --data godot=gdscript
 ```
 
-The command adds files, a section to `AGENTS.md` and an editor extension to the dev container. Your export presets, editor settings, tools and services stay as
+The command adds files, a section to `AGENTS.md`, a row to `docs/agents/code-style.md`, and an editor extension to the dev container. Your export presets, editor settings, tools and services stay as
 they are. A task in your `mise.toml` wins over the profile's task of the same name, so delete yours to use the profile's.
 Your own `build` has to go: `godot:import` writes the same files, and `ci` can run both at once.
 
@@ -303,7 +337,7 @@ because an update never touches a copied-once file that exists:
 | `biome.json`, `eslint.config.mjs` | the answer `web_checks`: `installed` or `project` |
 | `Dockerfile` | the answer `image`: `false` |
 | `.omp/lsp.json`, `.omp/dap.json`, `.vscode/*.json`, `export_presets.cfg` | the answer `godot`: `none`, which removes the whole [Godot profile](#godot). In a project that keeps the profile, leave `{}` in the JSON file |
-| `README.md`, `GLOSSARY.md`, `.gitignore`, [the list of accepted words](#documentation-checks) | no answer: leave the file empty |
+| `README.md`, `GLOSSARY.md`, `.gitignore`, `.editorconfig`, [the list of accepted words](#documentation-checks) | no answer: leave the file empty |
 
 This command removes `ruff.toml` and the starter's tasks, and later updates leave them out:
 
@@ -329,7 +363,8 @@ CI, edit the first, or replace that call with jobs of its own. Both do the least
 - **Only the system packages those checks need**, when [every one of them lists its packages](#limit-the-system-packages-of-a-check).
 - **A bigger runner only for the checks that need one**, on Forgejo. [The check names it](#give-a-check-a-bigger-runner).
 - **Only the changed files** for the shell, Markdown, prose and secret checks. After a new version of the tool or
-  its config, they read every file, except [the prose check](#documentation-checks).
+  its config, they read every file, except [the prose check](#documentation-checks) and
+  [the format of shell scripts](#code-style).
 - **Nothing twice.** CI compares with commits that already passed, which differ between
   [Forgejo](#the-commits-that-forgejo-compares-with) and [GitHub](#the-commits-that-github-compares-with). On `main`, it
   keeps changes left unchecked by failed runs. A manual run checks everything.
@@ -571,7 +606,7 @@ shell's startup file. Then restart Paseo, so that its agents have it too:
 |---|---|
 | see the tasks, and what one accepts | `mise tasks`, then `mise run test --help` |
 | test one package, folder, file or test | `mise run test packages/cart` |
-| run two checks at once | `mise run ci:test packages/cart ::: ci:python`; what both need first runs once |
+| run two checks at once | `mise run ci:test packages/cart ::: ci:ruff`; what both need first runs once |
 | run one command with the project's tools | `mise exec -- uv run pytest -vv packages/cart` |
 | run every check | `mise run ci` |
 
@@ -652,7 +687,7 @@ agent hosts it also runs before omp starts in a checkout, and in each new clone 
 Before setup, the session-start hook runs `scripts/sync-main.sh`, which switches to `main` and fast-forwards it to
 `origin/main`. It leaves the checkout on its commit in CI, in a Claude Code cloud session, in a linked worktree, on a
 detached HEAD, with uncommitted changes or untracked files, or when the remote doesn't answer in 15 seconds. A resumed session stays on its branch
-and doesn't run setup.
+and runs setup there.
 
 | To add | Edit |
 |---|---|
@@ -996,6 +1031,7 @@ there are none.
 |---|---|---|
 | a commit | `secrets` | refuses a password, token or key, with gitleaks |
 | | `conflicts` | refuses a file with conflict markers |
+| | `shell-format` | formats the shell scripts with shfmt and adds the fix to the commit |
 | | `shell` | runs shellcheck on the scripts |
 | | `workflows` | runs actionlint and zizmor on all workflows when a YAML file in `.github/` or `.forgejo/` changed |
 | | `markdown` | fixes the formatting and adds the fix to the commit; refuses what it can't fix |
@@ -1005,7 +1041,7 @@ there are none.
 At a commit, every job but `workflows` reads only the staged files. A merge commit runs `secrets` and `conflicts` alone.
 
 - **To commit past one job**, name it: `LEFTHOOK_EXCLUDE=prose git commit`. The push still checks the file.
-- **To add a job for this project alone**, such as its formatter, add it to `lefthook.yml`. Keep it under a second, and
+- **To add a job for this project alone**, such as the formatter of its language, add it to `lefthook.yml`. Keep it under a second, and
   leave anything slower to the push or to CI.
 
 ## Documentation checks

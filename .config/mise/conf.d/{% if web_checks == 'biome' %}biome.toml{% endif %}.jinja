@@ -1,6 +1,6 @@
 [tasks."ci:biome"]
 description = "Lint the JavaScript and TypeScript files and check their formatting with Biome"
-sources = ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.cjs", "**/*.mjs", "**/*.mts", "**/*.cts", "biome.json", ".config/mise/conf.d/biome.toml", ".config/mise/conf.d/template.toml", "**/.gitignore", "scripts/changed-files.sh"]
+sources = ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.cjs", "**/*.mjs", "**/*.mts", "**/*.cts", ".omp/**/*.js", ".omp/**/*.ts", "biome.json", ".editorconfig", ".config/mise/conf.d/biome.toml", ".config/mise/conf.d/template.toml", "**/.gitignore", "scripts/changed-files.sh"]
 enable_tools = ["node"]
 vars = { system_packages = "apt:libatomic1" }
 tools = { "npm:@biomejs/biome" = "2.6.11" }
@@ -10,7 +10,7 @@ run = [
 ]
 
 [tasks."fmt:biome"]
-description = "Fix the formatting of the JavaScript and TypeScript files with Biome"
+description = "Fix what Biome can in the JavaScript and TypeScript files: lint, import order and formatting"
 tools = { "npm:@biomejs/biome" = "2.6.11" }
 shell = "bash -euo pipefail -c"
-run = "scripts/changed-files.sh -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.cjs' '*.mjs' '*.mts' '*.cts' | xargs -0 -r biome format --write --no-errors-on-unmatched --"
+run = "scripts/changed-files.sh -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.cjs' '*.mjs' '*.mts' '*.cts' | xargs -0 -r biome check --write --no-errors-on-unmatched --"

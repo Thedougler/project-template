@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.17.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.16.0...2.17.0) (2026-12-31)
+
+
+### Features
+
+* give every project a code style, with formatters, linters and naming rules ([#121](https://git.nickdavenock.pro/Thedougler/repo-template/issues/121)) ([965cd99](https://git.nickdavenock.pro/Thedougler/repo-template/commit/965cd999ffa1cae35d21b5f66710528e767f209a))
+
 ## [2.16.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.15.2...2.16.0) (2026-12-31)
 
 

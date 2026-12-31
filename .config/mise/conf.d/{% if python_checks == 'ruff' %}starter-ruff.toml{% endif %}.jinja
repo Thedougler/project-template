@@ -11,7 +11,10 @@ run = [
 ]
 
 [tasks."fmt:ruff"]
-description = "Fix the formatting of the Python files with Ruff"
+description = "Fix what Ruff can in the Python files: lint, import order and formatting"
 tools = { "aqua:astral-sh/ruff" = "0.17.8" }
 shell = "bash -euo pipefail -c"
-run = "scripts/changed-files.sh -- '*.py' '*.pyi' | xargs -0 -r ruff format --"
+run = [
+  "scripts/changed-files.sh -- '*.py' '*.pyi' | xargs -0 -r ruff check --fix --exit-zero --", # ci:ruff reports the rest
+  "scripts/changed-files.sh -- '*.py' '*.pyi' | xargs -0 -r ruff format --",
+]

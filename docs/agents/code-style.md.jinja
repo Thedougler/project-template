@@ -1,0 +1,31 @@
+# Code style
+
+Each language has a formatter for its layout and a linter for its names. Before you commit, run
+`{{ './r' if r_command else 'mise run' }} fmt`. The checks report what it can't fix.
+
+| Files | Indentation | Line length | Formatter and linter | Names |
+|---|---|---|---|---|
+| Every file, in `.editorconfig` | 2 spaces, with UTF-8, LF, a final newline, and no trailing spaces | | your editor | |
+| Shell scripts | 2 spaces, and the branches of a `case` indented | 80, by hand | shfmt and shellcheck | `lower_case` for functions and variables, `UPPER_CASE` for exported ones |
+{%- if python_checks == 'ruff' %}
+| Python | 4 spaces | 88 | Ruff, with `ruff.toml` | [PEP 8](https://peps.python.org/pep-0008/#naming-conventions), which Ruff checks |
+{%- elif python_checks == 'black' %}
+| Python | 4 spaces | 88 | Black | [PEP 8](https://peps.python.org/pep-0008/#naming-conventions) |
+{%- elif python_checks == 'installed' %}
+| Python | 4 spaces | what the project sets, else 88 | the Ruff or Black that the project declares | [PEP 8](https://peps.python.org/pep-0008/#naming-conventions) |
+{%- endif %}
+{%- if web_checks == 'biome' %}
+| JavaScript and TypeScript | 2 spaces | 80 | Biome, with `biome.json` | `camelCase`, with `PascalCase` for classes and types, and `CONSTANT_CASE` for constants. Biome checks them |
+{%- elif web_checks == 'eslint' %}
+| JavaScript | 2 spaces | 80, by hand | ESLint, with `eslint.config.mjs` | `camelCase`, with `PascalCase` for classes |
+{%- elif web_checks == 'installed' %}
+| JavaScript and TypeScript | what the project sets, else 2 spaces | what the project sets, else 80 | the ESLint, Biome, or Prettier that the project declares | `camelCase`, with `PascalCase` for classes and types |
+{%- endif %}
+{%- if godot == 'gdscript' %}
+| GDScript | tabs | 100 | gdformat and gdlint | [Godot's style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html), which gdlint checks |
+{%- elif godot == 'dotnet' %}
+| C# | 4 spaces | | `dotnet format`, with `.editorconfig` | `PascalCase`, with `_camelCase` for private fields, and `I` before an interface. `dotnet format` checks them |
+{%- endif %}
+
+A new language needs a row in this table, and its standard formatter and linter as the tasks `fmt:<name>` and `ci:<name>`.
+Keep the defaults of both tools. For what to do about a finding, see `AGENTS.md`.

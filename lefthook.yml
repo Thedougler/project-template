@@ -22,11 +22,21 @@ pre-commit:
     - name: conflicts
       run: mise run --quiet ci:conflicts -- {staged_files}
       fail_text: Resolve the conflict markers listed above.
-    - name: shell
+    # In this order, so that shellcheck reads the formatted script.
+    - name: scripts
       skip: merge
-      env:
-        CHECK_STAGED: "true"
-      run: mise run --quiet ci:shell
+      group:
+        piped: true
+        jobs:
+          - name: shell-format
+            env:
+              CHECK_STAGED: "true"
+            run: mise run --quiet fmt:shell
+            stage_fixed: true
+          - name: shell
+            env:
+              CHECK_STAGED: "true"
+            run: mise run --quiet ci:shell
     # All of them, because one workflow can call another.
     - name: workflows
       skip: merge

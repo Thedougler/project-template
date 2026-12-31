@@ -87,7 +87,7 @@ run = "true"
 
 [tasks.lint]
 description = "Every check that only reads the code: the shared ones, and the project's ci:lint, ci:types and ci:format"
-depends = ["ci:{conflicts,workflows,shell,markdown,prose,spelling,secrets,tasks,layout,python,web,ruff,black,biome,eslint,godot-lint,godot-format,lint,types,format}"]
+depends = ["ci:{conflicts,workflows,shell,shell-format,markdown,prose,spelling,secrets,tasks,layout,python,web,ruff,black,biome,eslint,godot-lint,godot-format,lint,types,format}"]
 
 # There is no `test` here: mise would run this one's `run` after a project's own tests, so it could only pass, also in a
 # project without any. `ci:tasks` asks for it. mise.toml or a Copier answer defines it.
@@ -170,21 +170,29 @@ outputs = []
 enable_tools = []
 vars = { system_packages = "" }
 tools = { shellcheck = "0.12.0" }
-# The list goes through a file, so that a failed selection fails the check: `git grep` exits 1 when no file has a shell's
-# shebang line, which rules out `pipefail` here. It also finds such a line further down, so the first one decides.
-shell = "bash -euc"
-run = """
-shebang='^#!.*[/ ](sh|bash|dash)( |$)'
-files=$(mktemp)
-trap 'rm -f "$files"' EXIT
-scripts/changed-files.sh ':(glob)**/.shellcheckrc' .config/mise/conf.d/template.toml -- . >"$files"
-xargs -0 -r git grep --untracked -lzIE "$shebang" -- <"$files" |
-  while IFS= read -r -d '' file; do
-    IFS= read -r line <"$file" || true
-    [[ ! $line =~ $shebang ]] || printf '%s\\0' "$file"
-  done |
-  xargs -0 -r shellcheck
-"""
+shell = "bash -euo pipefail -c"
+run = "scripts/shell-files.sh ':(glob)**/.shellcheckrc' .config/mise/conf.d/template.toml | xargs -0 -r shellcheck"
+
+# Google's shell style: 2 spaces, and the branches of a `case` indented. In options and not in .editorconfig, where a
+# project that has its own would lack them. A new version of this task doesn't recheck every script, as with ci:prose: a
+# template update would then fail over scripts it didn't touch.
+# Context7: /mvdan/sh, "shfmt printer flags"; https://google.github.io/styleguide/shellguide.html#formatting
+[tasks."ci:shell-format"]
+description = "shfmt over the same scripts: their formatting; `mise run fmt:shell` fixes it"
+sources = ["**/*"]
+outputs = []
+enable_tools = []
+vars = { system_packages = "" }
+tools = { shfmt = "3.15.0" }
+shell = "bash -euo pipefail -c"
+run = "scripts/shell-files.sh | xargs -0 -r shfmt -i 2 -ci -d"
+
+[tasks."fmt:shell"]
+description = "Format the scripts with a shell's shebang line with shfmt"
+enable_tools = []
+tools = { shfmt = "3.15.0" }
+shell = "bash -euo pipefail -c"
+run = "scripts/shell-files.sh | xargs -0 -r shfmt -i 2 -ci -w"
 
 [tasks."ci:markdown"]
 description = "Markdown check: markdownlint over the .md files; `mise run fmt:markdown` fixes what it can"

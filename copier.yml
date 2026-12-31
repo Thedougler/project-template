@@ -79,9 +79,25 @@ r_command:
   default: "{{ not own_r }}"
   help: Should agents check their work with ./r, a short command with short results? (no when the project has something else named r)
 
+# A project with a manifest runs what that declares. Any other starts with Ruff and Biome, before it has code.
+manifests:
+  type: yaml
+  when: false
+  default: |-
+    {%- set at = _copier_conf.dst_path ~ '/' -%}
+    {%- set found = {'python': [], 'web': []} -%}
+    {%- for depth in ['', '*/', '*/*/', '*/*/*/'] -%}
+    {%- for language, name in [('python', 'pyproject.toml'), ('python', 'requirements*.txt'), ('web', 'package.json')] -%}
+    {%- for path in (at ~ depth ~ name) | fileglob if 'node_modules/' not in path -%}
+    {%- set _ = found[language].append(path[at | length:]) -%}
+    {%- endfor -%}
+    {%- endfor -%}
+    {%- endfor -%}
+    {{ found | to_json }}
+
 python_checks:
   type: str
-  default: "{{ 'project' if (_copier_conf.dst_path ~ '/mise.toml') | fileglob else 'installed' }}"
+  default: "{{ 'project' if (_copier_conf.dst_path ~ '/mise.toml') | fileglob else 'installed' if manifests.python else 'ruff' }}"
   help: Which Python linter and formatter should the checks run?
   choices:
     The ones the project declares, at its own versions: installed
@@ -91,7 +107,7 @@ python_checks:
 
 web_checks:
   type: str
-  default: "{{ 'project' if (_copier_conf.dst_path ~ '/mise.toml') | fileglob else 'installed' }}"
+  default: "{{ 'project' if (_copier_conf.dst_path ~ '/mise.toml') | fileglob else 'installed' if manifests.web else 'biome' }}"
   help: Which JavaScript and TypeScript linter and formatter should the checks run?
   choices:
     The ones the project declares, at its own versions: installed
@@ -293,6 +309,7 @@ _skip_if_exists:
   - /mise.toml
   - /Dockerfile
   - /.gitignore
+  - /.editorconfig
   - /ruff.toml
   - /biome.json
   - /eslint.config.mjs
