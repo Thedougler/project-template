@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.12.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.5...2.12.0) (2026-12-31)
+
+
+### Features
+
+* a project's documents go into Hindsight by default ([#99](https://git.nickdavenock.pro/Thedougler/repo-template/issues/99)) ([c4be306](https://git.nickdavenock.pro/Thedougler/repo-template/commit/c4be306b2d27f561207677fe27c1387c806d963f))
+
 ## [2.11.5](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.11.4...2.11.5) (2026-12-31)
 
 

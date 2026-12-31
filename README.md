@@ -251,7 +251,7 @@ alone:
 | [The standard tasks](#the-standard-tasks), and the workflow, shell, Markdown, prose, secret and task checks (`.config/mise/conf.d/template.toml`), and [`./r`](#short-results), which shortens their output (`r`, `.config/mise/config.r.toml`) | Tools, checks, `setup:project`, and what it adds to the standard tasks, in `mise.toml` |
 | [The linter and formatter tasks](#linters-and-formatters), CI, the image build, [the Git hooks](#git-hooks), the dev container check, [the issue and pull request templates](#issue-and-pull-request-templates) and Renovate's config (`.github/`, and `.forgejo/` for [CI on Forgejo](#forgejo-or-github)) | `README.md`, `GLOSSARY.md`, [its list of accepted words](#documentation-checks), and `AGENTS.md`'s overview, commands and own checks |
 | [How releases are made](#releases) (`release-please-config.json`), in a private project | Its version (`.release-please-manifest.json`) and `CHANGELOG.md`, which release-please writes |
-| The dev container, `scripts/`, and [what Paseo runs](#paseo-worktrees) (`paseo.json`, `.worktreeinclude`), apart from [a project's additions](#extend-the-workspace) | `.gitignore`, which starts with the usual caches, build outputs and `.env` files |
+| The dev container, `scripts/`, and [what Paseo runs](#paseo-worktrees) (`paseo.json`, `.worktreeinclude`), apart from [a project's additions](#extend-the-workspace) | `.gitignore`, which starts with the usual caches, build outputs and `.env` files, and [which documents it shares](#share-the-projects-documents), in `.github/knowledge.toml` |
 | `AGENTS.md`'s opening paragraph and its sections from "The standard tasks" on, `docs/agents/`, `CLAUDE.md`, and the session-start hooks of Claude Code and omp, which [switch to the latest `main` and run setup](#setup), [update your agent skills](#agent-skill-updates) and report [a conflicted template update](#template-updates) | Its code and other docs |
 | omp's agents `skill-writer`, which writes the text agents read, `red-phase`, which writes the failing tests first, `researcher`, which looks facts up on the web, and `game-developer` and `marketer`, which open the game development and marketing skills that the main session doesn't list (`.omp/agents/`), their settings (`.omp/config.yml`), and the skills `agent-design` and `red-phase` (`.agents/skills/`) | Its own agents and skills, beside them |
 | In a private project, [the MCP servers](#mcp-servers) of omp and Claude Code (`.mcp.json`) | Its own servers, above them |
@@ -854,6 +854,17 @@ that answered no:
 ```sh
 mise exec pipx:copier -- copier update --defaults --data private=true
 ```
+
+## Share the project's documents
+
+Every project comes with `.github/knowledge.toml`, which lists the documents that go into Hindsight, where you can search
+them and omp's `reflect` reads them. For a project on Forgejo there is nothing to turn on: within an hour of the first
+push to the default branch, the
+[knowledge sync](https://git.nickdavenock.pro/Thedougler/homelab-ops/src/branch/main/docs/services/hindsight.md#knowledge-sync)
+in homelab-ops finds the file and adds the documents.
+
+The list starts with the README, the glossary and everything in `docs/`, less `docs/agents/` and `docs/research/`.
+To share other files, edit the list. To stop sharing, delete the file. Updates don't bring it back.
 
 ## Change CI for every project
 
