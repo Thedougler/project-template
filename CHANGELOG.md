@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.19.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.19.0...2.19.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* tell agents when a change is proven and when to leave performance alone ([#131](https://git.nickdavenock.pro/Thedougler/repo-template/issues/131)) ([ede1a1f](https://git.nickdavenock.pro/Thedougler/repo-template/commit/ede1a1f9c5ae027f98f1f2f91a8a29a04646bc85))
+
 ## [2.19.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.18.0...2.19.0) (2027-01-01)
 
 

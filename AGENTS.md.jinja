@@ -9,7 +9,18 @@ working while it builds.
 
 **Fit the solution to the problem.** Over-engineering is just as bad as under-engineering. Solve the whole problem at its
 cause, with the fewest parts that do it. A new abstraction, option, dependency or fallback needs a use in this task, not in
-a possible later one. A shortcut that leaves a requirement or a likely error unhandled is unfinished work.
+a possible later one. When two designs solve it, take the smaller one. A shortcut that leaves a requirement or a
+likely error unhandled is unfinished work.
+
+**Prove a change once, then ship it.** The proof is one pass of each check that covers the change. Add a test only for
+behavior that matters and that no other test covers. Before you add another case, run or review, name the likely failure
+that only it would catch. When you can't name one, you are done.
+
+**A performance number is a target only when Nick set it.** Any other number, such as a benchmark result or a duration in a
+log, is information: note it and go on. Work on speed when he asks for it, or when slowness holds up the task or a user.
+Then fix the largest cause, measure once before and once after, and stop.
+
+**Stay on the path to the result.** Follow a side question only when its answer changes what you do next.
 
 **Reflect on an ambiguous task**, one where the request, the code and the docs leave open what is wanted or which approach
 to take. Call the `reflect` tool with that question. Plan from the decisions, rejected approaches and lessons it returns.
