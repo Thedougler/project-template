@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.17.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.17.0...2.17.1) (2026-12-31)
+
+
+### Documentation
+
+* name the skill that alone chooses the next issue ([#123](https://git.nickdavenock.pro/Thedougler/repo-template/issues/123)) ([632bc42](https://git.nickdavenock.pro/Thedougler/repo-template/commit/632bc4262550803ef65d738f8ff2df26dfac59b3))
+
 ## [2.17.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.16.0...2.17.0) (2026-12-31)
 
 
