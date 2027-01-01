@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.19.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.18.0...2.19.0) (2027-01-01)
+
+
+### Features
+
+* give the commands that agents wait on a timeout ([#128](https://git.nickdavenock.pro/Thedougler/repo-template/issues/128)) ([c037d17](https://git.nickdavenock.pro/Thedougler/repo-template/commit/c037d177647348d0bec280a8a5c4041f1ca87f24))
+
 ## [2.18.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.17.1...2.18.0) (2027-01-01)
 
 

@@ -501,12 +501,16 @@ not run: ci:lint ci
 | Result | Means |
 |---|---|
 | `failed` | the task ran and found a problem |
+| `timed out` | the task still ran at the time limit, so mise stopped it. The lines are the last ones it printed |
 | `blocked` | the task couldn't start, such as when a tool is missing, so nothing was verified |
 | `skipped` | nothing that the task reads changed since it last passed, or it isn't for this machine |
 | `not run` | mise stopped after the failure, as `mise run` does. Run `./r` again after the fix |
 
 - **The result comes from mise**, never from the text of the output. `./r` returns the exit status of the task.
 - **`./r` ignores the filters of a Git hook and of CI**, `CHECK_STAGED` and `CI_BASE`, so it always checks every file.
+- **A run ends after 10 minutes**, with everything that it started, so that an agent never waits on a hung command. When your
+  checks take longer, change `task.timeout` in `.config/mise/config.r.toml`. `MISE_TASK_TIMEOUT=30m ./r` sets another limit
+  for one run. mise can't stop a task with `raw = true`.
 - **mise keeps the logs** outside the project, in a file that only you can read. There is one for each task and checkout, of
   at most 4 MiB, and the next run replaces it.
 - **Secrets show as `[redacted]`**, in the output and in the logs. This covers the values of at least four characters in

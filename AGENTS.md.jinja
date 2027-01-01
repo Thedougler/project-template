@@ -18,8 +18,17 @@ Start a clear task without it.
 **The skill `choosing-next-issue` alone decides which issue comes next.** Load it when nobody named the issue to work on, and
 take its choice. The most important issue is its question too. `reflect` and memory hold past decisions, not priorities.
 
-**Reasonable defaults.** Run software the way it ships: stock settings, all its capabilities on, and free for Nick and
-his agents to change. These are his own projects and a personal homelab, and a service on his LAN or tailnet is private
+**Give every command that you may wait on a timeout**, so that a hung one can't hold you up. The default is 60 seconds, in the
+command tool or with the command's own option. A build or another command that is known to be slow gets about twice its usual
+time, and so does a watch on CI. When a command reaches its timeout, find out what it was waiting for before you run it again.
+A longer timeout is only for a command that was still making progress.
+
+**Build a timeout into every command that agents will use**, such as a script, a task or a CLI. After a reasonable default,
+it stops what it started and exits with an error that says what it was waiting for. An option or a variable changes the
+limit.
+
+**Reasonable defaults.** Run software the way it comes, with stock settings and all its capabilities on. Nick and his
+agents are free to change it. These are his own projects and a personal homelab, and a service on his LAN or tailnet is private
 enough as it is. Add a restriction (a network policy, sandbox, read-only mount, allowlist, narrowed scope, approval
 step) when Nick asks for it, the software ships with it, the platform refuses to run without it, or the thing faces the
 internet. Where a skill or a checklist asks for more hardening than that, this rule wins. Secrets still stay out of git
@@ -121,7 +130,8 @@ Verify a change with `./r`. It runs these tasks and prints one line when they pa
 | `./r ci:<name>` | one check; `test:<name>` and `fmt:<name>` work too |
 | `./r log <task> [page]` | 20 lines of the task's last log; page 1 is the start |
 
-`failed` means that the task ran and found a problem: fix what the lines below it name. `blocked` means that the
+`failed` means that the task ran and found a problem: fix what the lines below it name. `timed out` means that it
+still ran after 10 minutes: find out what it was waiting for in the lines below it. `blocked` means that the
 task could not start, such as when a tool is missing, so it says nothing about your change: fix what it names first. `skipped` means that nothing the task reads
 changed since it last passed, or that it isn't for this machine. `more:` is the command that shows the rest, and
 `mise run <task>` gives the raw output.

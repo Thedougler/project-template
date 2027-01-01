@@ -13,3 +13,7 @@ shell_secrets = { value = "{{ env.R_SECRETS | default(value='') }}", redact = tr
 
 [settings]
 task.logs = true
+# A run that hangs ends here, with all that it started, so that no agent waits on it for long. A project whose checks take
+# longer sets its own limit, and MISE_TASK_TIMEOUT=30m sets one for a single run.
+# Context7: /jdx/mise, "task.timeout"
+task.timeout = "10m"
