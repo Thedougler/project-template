@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.19.3](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.19.2...2.19.3) (2027-01-01)
+
+
+### Documentation
+
+* agents fix the pre-existing issues they find ([#135](https://git.nickdavenock.pro/Thedougler/repo-template/issues/135)) ([08ea6b0](https://git.nickdavenock.pro/Thedougler/repo-template/commit/08ea6b0f3b0e9b9feb8f6eaaa983a0758fa7d35e))
+
 ## [2.19.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.19.1...2.19.2) (2027-01-01)
 
 
