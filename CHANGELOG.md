@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.18.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.17.1...2.18.0) (2027-01-01)
+
+
+### Features
+
+* export Godot release builds for three platforms, and sign Git LFS in on Forgejo ([#126](https://git.nickdavenock.pro/Thedougler/repo-template/issues/126)) ([e8b5c03](https://git.nickdavenock.pro/Thedougler/repo-template/commit/e8b5c03c66f82789b6f310e06db7189ed74d72a3))
+
 ## [2.17.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.17.0...2.17.1) (2026-12-31)
 
 

@@ -175,7 +175,7 @@ Your own `build` has to go: `godot:import` writes the same files, and `ci` can r
 | `lint`, `fmt` | gdlint and gdformat | `dotnet format` |
 | `test` | loads every file, then runs each function `test_*` in `tests/**/test_*.gd` of the game | runs every .NET test project, without Godot |
 | `smoke` | loads every script, scene and resource, then starts the main scene, without a display | the same |
-| `export:debug` | exports a debug build for Linux x86_64 to `.artifacts/godot/export/` | the same |
+| `export:release [platform]` | exports a release build for `linux`, `windows` or `macos` to `.artifacts/godot/export/<platform>/` | the same |
 | `dev`, `editor` | opens the game or the editor | the same |
 
 Godot exits with 0 after most errors, such as a script that doesn't parse or a resource that is missing. These tasks read
@@ -194,11 +194,18 @@ func test_adds_points() -> void:
   `game/tests/test_points.gd::test_adds_points`.
 - **Files:** commit the `.uid` and `.import` files that Godot writes. Its caches, logs and builds go in `.godot/` and
   `.artifacts/`, which Git ignores.
-- **Export:** the task uses your preset for Linux. The template adds a preset only when the project has no
-  `export_presets.cfg`. Setup downloads the one export template that the task needs, 30 MB instead of 1.3 GB.
+- **Export:** without a name, the task exports for the system that it runs on. It uses your preset for that platform. The
+  template adds presets only when the project has no `export_presets.cfg`. A build for macOS needs
+  `textures/vram_compression/import_etc2_astc=true` in `project.godot`. Replace `com.example.game` in its preset with your own identifier. The builds aren't signed by a developer, so Windows
+  and macOS warn the player. CI exports for Linux alone.
+- **Export templates:** setup downloads the one for Linux, 30 MB instead of 1.3 GB. The first export for another platform
+  downloads that platform's.
+- **Version:** when the project has a `.release-please-manifest.json`, an export has the released version in the environment
+  variable `GAME_VERSION`. A `.csproj` can read it as `$(GAME_VERSION)`.
 - **Worktrees:** two can run the game or the editor at once. Each has its own ports, and its own settings and saves, also in VS Code.
 - **Git LFS:** when a `.gitattributes` has `filter=lfs`, setup configures Git LFS and downloads the files. You don't have to
-  install it. A push uploads the files, and stops when it can't.
+  install it. In CI, it signs in with the runner's own token, on Forgejo and on GitHub. A push uploads the files, and stops
+  when it can't.
 - **Code navigation and debugging:** `mise run lsp` is a language server and `mise run dap` a debug adapter, both on
   stdin and stdout. omp starts them when an agent needs them (`.omp/lsp.json`, `.omp/dap.json`), and VS Code has a launch
   configuration. They don't need a display. C# uses csharp-ls and netcoredbg, because Microsoft licenses its own debugger for

@@ -68,10 +68,10 @@ uv = "{{ uv }}"
 depends_post = ["setup:godot"]
 
 [tasks."setup:godot"]
-description = "Import the Godot project and get the export template of its Godot version"
+description = "Import the Godot project and get the export template for Linux of its Godot version"
 enable_tools = ["node", "{{ engine }}"]
 depends = ["godot:import"]
-run = "{{ script }} templates {{ at }}"
+run = "{{ script }} templates {{ at }} -- linux"
 
 [tasks."setup:lfs"]
 description = "Get the files the project keeps in Git LFS, where .gitattributes names any"
@@ -197,17 +197,24 @@ description = "Load every file of the project, then start the main scene, headle
 depends = ["ci:godot-load", "ci:godot-smoke"]
 
 [tasks."ci:godot-export"]
-description = "Export a debug build for Linux x86_64 to .artifacts/godot/export/"
+description = "Export the release build for Linux x86_64 to .artifacts/godot/export/"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
 vars = { runner = "godot" }
 depends = ["godot:import"]
 wait_for = ["ci:godot-load", "ci:godot-smoke", "ci:godot-test"{% if net %}, "ci:godot-format"{% endif %}{% if godot_playtests %}, "ci:godot-playtest"{% endif %}] # the editor rewrites caches{% if net %} and build folders{% endif %} that they read
 sources = {{ reads | to_json }}
-run = "{{ script }} export {{ at }}"
+run = "{{ script }} export {{ at }} -- linux"
 
-[tasks."export:debug"]
-description = "Export a debug build for Linux x86_64 to .artifacts/godot/export/"
-depends = ["ci:godot-export"]
+[tasks."export:release"]
+description = "Export a release build for `linux`, `windows` or `macos` to .artifacts/godot/export/, for this machine's own without a name"
+enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
+usage = '''
+arg "[platform]" help="The platform that the build is for" {
+  choices "linux" "windows" "macos"
+}
+'''
+depends = ["godot:import"]
+run = '{{ script }} export {{ at }} -- ${usage_platform:+"$usage_platform"}'
 {%- if godot_playtests %}
 
 # Opt-in (Copier's answer `godot_playtests`): a scene plays for a fixed number of ticks and is judged by what it did or

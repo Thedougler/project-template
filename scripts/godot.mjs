@@ -7,7 +7,7 @@
 // Everything it writes goes in two ignored folders: Godot's own .godot/, and .artifacts/godot/, which has
 //   logs/     what each command printed
 //   state/    Godot's settings, caches and user:// folders, so that two worktrees share none
-//   export/   the debug build
+//   export/   the release builds, a folder for each platform
 //   bin/      the pinned Godot, for VS Code: a script that gives it this checkout's state, and in C# a link, because a
 //             debugger starts the program itself (.vscode/launch.json has the state)
 // Context7: /godotengine/godot-docs, "command line tutorial"
@@ -491,10 +491,22 @@ async function lfs() {
       lfsHook(join(folder, hook), hook, bin);
   }
   if (pointers().length === 0) return;
-  // CI's checkout keeps no login. GH_TOKEN is there for `gh`, and is GitHub's alone: another server keeps its own helper.
-  const helper = "credential.https://github.com.helper=";
-  const login = process.env.GH_TOKEN
-    ? ["-c", helper, "-c", `${helper}!gh auth git-credential`]
+  // CI's checkout keeps no login, and the runner gives each step a token for its own server. GH_TOKEN is GitHub's alone.
+  // The shell reads the token, so that no process shows it.
+  // Context7: /git/git, "gitcredentials custom helpers"
+  const { GITHUB_SERVER_URL, GITHUB_TOKEN, GH_TOKEN } = process.env;
+  const [server, token] =
+    GITHUB_SERVER_URL && GITHUB_TOKEN
+      ? [new URL(GITHUB_SERVER_URL).origin, "GITHUB_TOKEN"]
+      : ["https://github.com", GH_TOKEN && "GH_TOKEN"];
+  const helper = `credential.${server}.helper=`;
+  const login = token
+    ? [
+        "-c",
+        helper,
+        "-c",
+        `${helper}!f() { echo username=x-access-token; echo "password=$${token}"; }; f`,
+      ]
     : [];
   const prompt = process.stdin.isTTY ? {} : { GIT_TERMINAL_PROMPT: "0" };
   // The repository's other files, such as art for its documents, are the project's own to download.
@@ -562,14 +574,51 @@ function pointers({ imported = false } = {}) {
   });
 }
 
+/** What each platform's release build needs: the `platform` of its preset, its export template and the end of its file name. */
+const platforms = {
+  linux: {
+    label: "Linux x86_64",
+    preset: /^Linux(\/X11)?$/,
+    template: "linux_release.x86_64",
+    ending: "x86_64",
+  },
+  windows: {
+    label: "Windows x86_64",
+    preset: /^Windows Desktop$/,
+    template: "windows_release_x86_64.exe",
+    ending: "exe",
+  },
+  macos: {
+    label: "macOS",
+    preset: /^macOS$/,
+    template: "macos.zip",
+    ending: "zip",
+  }, // both architectures, debug and release
+};
+/** The platform that the command names, or this machine's. */
+function platformName() {
+  const name =
+    extra[0] ??
+    { darwin: "macos", win32: "windows" }[process.platform] ??
+    "linux";
+  if (!Object.hasOwn(platforms, name))
+    throw new Failure(
+      `There is no platform ${name}. Name one of: ${Object.keys(platforms).join(", ")}.`,
+    );
+  return name;
+}
+
 /**
- * The debug template for Linux x86_64, from the archive of every platform's (1.3 GB). It's a zip, so three small reads
- * find the file and a fourth gets it: 30 MB. The archive's own checksum of the file covers the download.
+ * Gets the export templates that aren't there yet, from the archive of every platform's (1.3 GB). It's a zip, so three
+ * small reads find the files, and one for each gets it: 30 MB for Linux, 37 for Windows and 119 for macOS. The archive's
+ * own checksum of a file covers its download.
  * PKWARE's APPNOTE.TXT, 4.3.7, 4.3.12 and 4.3.16, has the layouts.
  */
-async function exportTemplate() {
-  const file = join(templates(), "linux_debug.x86_64");
-  if (existsSync(file)) return;
+async function getTemplates(...names) {
+  const missing = new Set(
+    names.filter((name) => !existsSync(join(templates(), name))),
+  );
+  if (missing.size === 0) return;
   const [, number, status, variant] =
     /^([\d.]+)\.([a-z]+\d*)(?:\.(mono))?/.exec(version());
   const archive = `Godot_v${number}-${status}_${variant ? "mono_" : ""}export_templates.tpz`;
@@ -606,15 +655,15 @@ async function exportTemplate() {
     tail.readUInt32LE(end + 16),
     tail.readUInt32LE(end + 12),
   );
-  for (let at = 0; at < directory.length; ) {
+  for (let at = 0; at < directory.length && missing.size > 0; ) {
     const [nameLength, extraLength, commentLength] = [28, 30, 32].map(
       (offset) => directory.readUInt16LE(at + offset),
     );
-    if (
-      directory.toString("utf8", at + 46, at + 46 + nameLength) ===
-      "templates/linux_debug.x86_64"
-    ) {
-      const [sum, packed, , offset] = [16, 20, 24, 42].map((field) =>
+    const name = directory
+      .toString("utf8", at + 46, at + 46 + nameLength)
+      .replace("templates/", "");
+    if (missing.delete(name)) {
+      const [sum, packed, offset] = [16, 20, 42].map((field) =>
         directory.readUInt32LE(at + field),
       );
       const local = await read(offset, 30);
@@ -625,19 +674,18 @@ async function exportTemplate() {
       const template =
         directory.readUInt16LE(at + 10) === 0 ? data : inflateRawSync(data);
       if (crc32(template) !== sum)
-        throw new Failure(
-          `${archive}: the checksum of linux_debug.x86_64 is wrong`,
-        );
-      mkdirSync(dirname(file), { recursive: true });
+        throw new Failure(`${archive}: the checksum of ${name} is wrong`);
+      mkdirSync(templates(), { recursive: true });
       // Whole or not at all, because every worktree reads it.
+      const file = join(templates(), name);
       writeFileSync(`${file}.${process.pid}`, template);
       chmodSync(`${file}.${process.pid}`, 0o755);
       renameSync(`${file}.${process.pid}`, file);
-      return;
     }
     at += 46 + nameLength + extraLength + commentLength;
   }
-  throw new Failure(`${archive} has no linux_debug.x86_64`);
+  if (missing.size > 0)
+    throw new Failure(`${archive} has no ${[...missing].join(", ")}`);
 }
 
 const solutions = () => files("*.sln", "*.slnx");
@@ -999,13 +1047,14 @@ async function smoke() {
  * has already let go of, so Godot 4.8 aborts in its C# module. The build is complete by then, so such a crash doesn't count.
  * Every other error does, whenever it comes. The crash is of the family of https://github.com/godotengine/godot/issues/89188.
  */
-async function exportBuild(preset, file) {
+async function exportBuild(preset, file, environment) {
   let saved = Infinity; // the number of errors before the build was saved
   const onLine = (text, errors) => {
     if (text === "[ DONE ] savepack") saved = errors.length;
     return !isProgress(text);
   };
-  const result = await godot(["--headless", "--export-debug", preset, file], {
+  const result = await godot(["--headless", "--export-release", preset, file], {
+    environment,
     onLine,
   });
   const late = result.errors.slice(saved);
@@ -1023,10 +1072,12 @@ async function exportBuild(preset, file) {
   };
 }
 
-async function exportDebug() {
+/** A release build of one platform, with the project's own preset. Linux and macOS can each export for all three. */
+async function exportRelease() {
   checkVersion();
   requireImport();
-  await exportTemplate();
+  const platform = platformName();
+  const { label, preset, template, ending } = platforms[platform];
   const presets = join(project, "export_presets.cfg");
   const text = existsSync(presets) ? readFileSync(presets, "utf8") : "";
   const found = text
@@ -1034,29 +1085,40 @@ async function exportDebug() {
     .slice(1)
     .map((block) => ({
       name: /^name="(.*)"$/m.exec(block)?.[1],
-      linux:
-        /^platform="Linux(\/X11)?"$/m.test(block) &&
-        !/^binary_format\/architecture="(?!x86_64")/m.test(block),
+      fits:
+        preset.test(/^platform="(.*)"$/m.exec(block)?.[1]) &&
+        (platform === "macos" ||
+          !/^binary_format\/architecture="(?!x86_64")/m.test(block)),
       runnable: /^runnable=true$/m.test(block),
     }))
-    .filter((preset) => preset.linux)
+    .filter((candidate) => candidate.fits)
     .sort((a, b) => Number(b.runnable) - Number(a.runnable))[0];
   if (!found)
     throw new Failure(
-      `${here(presets)} has no preset for Linux x86_64. Add one in the editor, in Project > Export.`,
+      `${here(presets)} has no preset for ${label}. Add one in the editor, in Project > Export.`,
     );
-  rmSync(join(artifacts, "export"), { recursive: true, force: true });
+  await getTemplates(template);
+  rmSync(join(artifacts, "export", platform), { recursive: true, force: true });
   const name =
     /^config\/name="(.*)"$/m.exec(
       readFileSync(join(project, "project.godot"), "utf8"),
     )?.[1] ?? "game";
   const file = join(
-    artifact("export"),
-    `${name.replaceAll(/[^\w-]+/g, "-").toLowerCase() || "game"}.x86_64`,
+    artifact("export", platform),
+    `${name.replaceAll(/[^\w-]+/g, "-").toLowerCase() || "game"}.${ending}`,
   );
-  verify(await exportBuild(found.name, file), "The export");
+  // release-please writes this file for each release. No check has it in its `sources`: every release would run them all.
+  const manifest = join(repo, ".release-please-manifest.json");
+  const version =
+    existsSync(manifest) && JSON.parse(readFileSync(manifest, "utf8"))["."];
+  // MSBuild has each variable of the environment as a property, so a .csproj can read this one.
+  // Context7: /dotnet/docs, "environment variables MSBuild properties"
+  const environment = version ? { GAME_VERSION: version } : {};
+  verify(await exportBuild(found.name, file, environment), "The export");
   if (!existsSync(file)) throw new Failure(`Godot wrote no ${here(file)}.`);
-  console.log(`Exported ${here(file)} with the preset ${found.name}.`);
+  console.log(
+    `Exported ${here(file)} with the preset ${found.name}${version ? `, version ${version}` : ""}.`,
+  );
 }
 
 /** `dotnet format` over the project's own C#. */
@@ -1198,11 +1260,11 @@ const commands = {
   restore,
   compile,
   import: importProject,
-  templates: exportTemplate,
+  templates: () => getTemplates(platforms[platformName()].template),
   load,
   test,
   smoke,
-  export: exportDebug,
+  export: exportRelease,
   format,
   dev: () => open([]),
   editor,

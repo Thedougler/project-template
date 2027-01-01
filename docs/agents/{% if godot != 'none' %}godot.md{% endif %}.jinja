@@ -10,7 +10,7 @@ Godot itself exits with 0 after most errors. The tasks fail on every error that 
 | `test` | {{ 'runs the .NET test projects, without Godot' if godot == 'dotnet' else 'loads every file, then runs each function `test_*` in `' ~ in ~ 'tests/**/test_*.gd`; a failed `assert` fails the test' }} |
 | `smoke` | loads every script, scene and resource, then starts the main scene |
 | `lint`, `fmt` | {{ '`dotnet format`' if godot == 'dotnet' else 'gdlint and gdformat' }}, with the shared checks |
-| `export:debug` | exports a debug build for Linux to `.artifacts/godot/export/` |
+| `export:release [platform]` | exports a release build for `linux`, `windows` or `macos` to `.artifacts/godot/export/<platform>/` |
 | `dev`, `editor` | open the game or the editor, and need a display; every other task runs headless |
 
 - For part of the tests, name it: `mise run test {{ 'tests/Rules.Tests' if godot == 'dotnet' else in ~ 'tests/test_points.gd::test_adds' }}`.
