@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.19.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.19.1...2.19.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* preload the research skill in the researcher agent ([#133](https://git.nickdavenock.pro/Thedougler/repo-template/issues/133)) ([a9404e2](https://git.nickdavenock.pro/Thedougler/repo-template/commit/a9404e28d60910608eed8599207b93c3e771a610))
+
 ## [2.19.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.19.0...2.19.1) (2027-01-01)
 
 
