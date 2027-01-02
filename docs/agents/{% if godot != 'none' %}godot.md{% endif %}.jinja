@@ -13,7 +13,7 @@ Godot itself exits with 0 after most errors. The tasks fail on every error that 
 | `export:release [platform]` | exports a release build for `linux`, `windows` or `macos` to `.artifacts/godot/export/<platform>/` |
 | `dev`, `editor` | open the game or the editor, and need a display; every other task runs headless |
 
-- For part of the tests, name it: `mise run test {{ 'tests/Rules.Tests' if godot == 'dotnet' else in ~ 'tests/test_points.gd::test_adds' }}`.
+- All the tests{% if godot_playtests %}, all the scenarios{% endif %} and `ci:godot-export` run in CI alone. Here, run the part that covers your change: `mise run test {{ 'tests/Rules.Tests' if godot == 'dotnet' else in ~ 'tests/test_points.gd::test_adds' }}`.
 - Read the full output of a run in `.artifacts/godot/logs/`. Each run of `test` and `smoke` starts with an empty `user://`.
 - Commit the `.uid` and `.import` files that `build` writes beside new files.
 - The version is pinned in `.config/mise/conf.d/with-godot.toml` and has to match `config/features` in

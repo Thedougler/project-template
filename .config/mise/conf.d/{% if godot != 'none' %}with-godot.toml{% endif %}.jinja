@@ -124,7 +124,10 @@ usage = 'arg "[target]" help="Run only this folder or test project, such as test
 depends = ["setup:deps"]
 wait_for = ["godot:compile"] # it compiles what the tests share with the game
 sources = {{ (code + ['tests/**', '!**/*.md', 'scripts/godot.mjs']) | to_json }}
-run = '{{ script }} test {{ at }} -- ${usage_target:+"$usage_target"}'
+run = [
+  '[ -n "${usage_target:-}" ] || scripts/only-in-ci.sh "mise run test tests/Rules.Tests, with the folder or test project that you need"',
+  '{{ script }} test {{ at }} -- ${usage_target:+"$usage_target"}',
+]
 
 [tasks.test]
 description = "The tests, or only a part of them"
@@ -168,7 +171,10 @@ vars = { runner = "godot" }
 usage = 'arg "[target]" help="Run only this folder, file or test, such as {{ in }}tests/test_player.gd::test_jumps"'
 depends = ["godot:import"]
 sources = {{ reads | to_json }}
-run = '{{ script }} test {{ at }} -- ${usage_target:+"$usage_target"}'
+run = [
+  '[ -n "${usage_target:-}" ] || scripts/only-in-ci.sh "mise run test {{ in }}tests/test_player.gd::test_jumps, with the folder, file or test that you need"',
+  '{{ script }} test {{ at }} -- ${usage_target:+"$usage_target"}',
+]
 
 [tasks.test]
 description = "The tests, or only a part of them"
@@ -203,9 +209,10 @@ vars = { runner = "godot" }
 depends = ["godot:import"]
 wait_for = ["ci:godot-load", "ci:godot-smoke", "ci:godot-test"{% if net %}, "ci:godot-format"{% endif %}{% if godot_playtests %}, "ci:godot-playtest"{% endif %}] # the editor rewrites caches{% if net %} and build folders{% endif %} that they read
 sources = {{ reads | to_json }}
-run = "{{ script }} export {{ at }} -- linux"
+run = ["scripts/only-in-ci.sh 'mise run export:release linux, when the change is about the export'", "{{ script }} export {{ at }} -- linux"]
 
 [tasks."export:release"]
+output = "interleave"
 description = "Export a release build for `linux`, `windows` or `macos` to .artifacts/godot/export/, for this machine's own without a name"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
 usage = '''
@@ -239,6 +246,7 @@ run = "{{ play }} {{ name }} {{ at }} --"
 {%- endfor %}
 
 [tasks."visual:approve"]
+output = "interleave"
 description = "Make the frame of the last `visual` run its reference"
 enable_tools = ["node", "{{ engine }}"]
 run = "{{ play }} approve {{ at }} --"
@@ -249,16 +257,18 @@ enable_tools = {{ engines }}
 vars = { runner = "godot" }
 depends = ["godot:import"]
 sources = {{ (reads + ['scripts/playtest.mjs']) | to_json }}
-run = "{{ play }} playtest {{ at }} -- --if-any"
+run = ["scripts/only-in-ci.sh 'mise run playtest <scenario>'", "{{ play }} playtest {{ at }} -- --if-any"]
 {%- endif %}
 
 [tasks.dev]
+output = "interleave"
 description = "Run the game in a window"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
 depends = ["godot:import"]
 run = "{{ script }} dev {{ at }}"
 
 [tasks.editor]
+output = "interleave"
 description = "Open the project in Godot's editor"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
 depends = ["godot:import"]
@@ -267,6 +277,7 @@ run = "{{ script }} editor {{ at }}"
 # For editors and agents, which start them when they need them and end them by closing their input.
 # `raw` gives them the input. A raw task doesn't always get mise's SIGTERM, so the tasks above have no `raw`.
 [tasks.lsp]
+output = "interleave"
 description = "The {{ 'C#' if net else 'GDScript' }} language server, on stdin and stdout"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
 {%- if net %}
@@ -276,6 +287,7 @@ raw = true
 run = "{{ script }} lsp {{ at }}"
 
 [tasks.dap]
+output = "interleave"
 description = "The {{ 'C#' if net else 'GDScript' }} debug adapter, on stdin and stdout"
 enable_tools = ["node", "{{ engine }}"{% if net %}, "dotnet"{% endif %}]
 {%- if net %}

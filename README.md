@@ -190,7 +190,7 @@ func test_adds_points() -> void:
 	assert(Points.new().add(2) == 2)
 ```
 
-- **Part of the tests:** `mise run test` accepts a folder or a file. In GDScript, it also accepts one test, such as
+- **Part of the tests:** all of them run [in CI alone](#quick-checks), and `mise run test` accepts a folder or a file. In GDScript, it also accepts one test, such as
   `game/tests/test_points.gd::test_adds_points`.
 - **Files:** commit the `.uid` and `.import` files that Godot writes. Its caches, logs and builds go in `.godot/` and
   `.artifacts/`, which Git ignores.
@@ -225,7 +225,7 @@ attach evidence that someone else can rerun. The scenarios, and what they expect
 | `mise run` | Does |
 |---|---|
 | `scene <name>` | Opens a scene with empty saves. With `--headless`, plays it without a window and ends |
-| `playtest [scenario]` | Plays the scenarios, or the one you name, and checks what each expects. `test` and CI run it too |
+| `playtest [scenario]` | Plays the scenarios, or the one you name, and checks what each expects. CI plays them all |
 | `inspect [name]` | Prints the nodes of a scene or scenario. `--node`, `--depth`, `--properties position,text` and `--ticks` choose what, and when |
 | `screenshot [name]` | Saves a frame |
 | `visual [name]` | Compares a frame with its approved reference |
@@ -289,7 +289,7 @@ alone:
 
 | Comes with the template | Written by the project |
 |---|---|
-| [The standard tasks](#the-standard-tasks), and the workflow, shell, Markdown, prose, secret and task checks (`.config/mise/conf.d/template.toml`), and [`./r`](#short-results), which shortens their output (`r`, `.config/mise/config.r.toml`) | Tools, checks, `setup:project`, and what it adds to the standard tasks, in `mise.toml` |
+| [The standard tasks](#the-standard-tasks), and the workflow, shell, Markdown, prose, secret and task checks (`.config/mise/conf.d/template.toml`) | Tools, checks, `setup:project`, and what it adds to the standard tasks, in `mise.toml` |
 | [The linter and formatter tasks](#linters-and-formatters), CI, the image build, [the Git hooks](#git-hooks), the dev container check, [the issue and pull request templates](#issue-and-pull-request-templates) and Renovate's config (`.github/`, and `.forgejo/` for [CI on Forgejo](#forgejo-or-github)) | `README.md`, `GLOSSARY.md`, [its list of accepted words](#documentation-checks), and `AGENTS.md`'s overview, commands and own checks |
 | [How releases are made](#releases) (`release-please-config.json`), in a private project | Its version (`.release-please-manifest.json`) and `CHANGELOG.md`, which release-please writes |
 | The dev container, `scripts/`, and [what Paseo runs](#paseo-worktrees) (`paseo.json`, `.worktreeinclude`), apart from [a project's additions](#extend-the-workspace) | `.gitignore`, which starts with the usual caches, build outputs and `.env` files, and [which documents it shares](#share-the-projects-documents), in `.github/knowledge.toml` |
@@ -428,7 +428,7 @@ place. When another layout suits the project better, change `scripts/check-layou
 | Code | `src/`, or `packages/<name>/` for several packages | A folder with its own manifest, such as `go.mod`, `package.json`, `project.godot` or `*.csproj`, is a package too, under any name. Go's packages stay where Go has them, and so does the GDScript and C# of a `project.godot` in the root. What is in an `addons/` folder can stay as it is |
 | Files a platform serves or installs | the folder the platform fixes: `public/`, `static/`, `assets/`, `web/`, OpenWrt's `htdocs/`, `ucode/` and `root/` | |
 | Tests | `tests/`; slow end-to-end tests in `tests/e2e/` | Go's tests and a package's unit tests stay beside the code they test |
-| Scripts, for CI too | `scripts/`, apart from [`r`](#short-results) in the root | |
+| Scripts, for CI too | `scripts/` | |
 | Tasks and tools | `mise.toml`, `.config/mise/` | |
 
 CI relies on it. A source that starts with a wildcard, such as `**/*.ts`, covers the code but stops at the files that
@@ -456,7 +456,7 @@ and the software factory. Change what they do to suit the project.
 | `lint` | The shared checks and your `ci:lint`, `ci:types` and `ci:format` | another check: `lint` with `depends` |
 | `test` | Your tests, or [part of them](#run-part-of-the-checks); fails until you [define them](#define-the-tests) | `ci:test`, which a new project's `test` calls |
 | `fmt` | Fixes the formatting | a task named `fmt:<name>` |
-| `ci` | Every check | a task named `ci:<name>` |
+| `ci` | Builds, and [lints what differs from the default branch](#quick-checks) | `lint` with `depends`. CI itself runs every task named `ci:<name>` |
 | `dev` | Runs the project for development | a `dev` task, where there is something to run |
 
 In `mise.toml`, a task of the same name with only `depends` adds to the template's, and one with `run` replaces it. That
@@ -478,51 +478,37 @@ The check `ci:tasks` fails when:
   variable `CI_CACHED_REGISTRIES` on the runner lists the cached registries; on a machine without it, the check skips
   this rule. The runner also points mise, npm, uv, pip, Go, and apt at its caches. A project configures none of them.
 
-### Short results
+### Quick checks
 
-`./r` runs the same tasks and prints only what you act on, so that an agent doesn't have to read a build log:
+`mise run ci` is the check to run before you push. It builds, then runs the checks of `lint` that your changes touch, over the
+changed files alone where a check judges each file by itself. Your changes are everything that differs from the default branch,
+also what you haven't committed. CI then runs each `ci:*` task that the change touches, the slow ones too.
 
-| Command | Does |
+- **Without `origin/HEAD`**, there is no default branch to compare with, and it runs all of `lint`. `git remote set-head origin
+  --auto` sets it.
+- **It ends after 10 minutes**, so that an agent never waits on a check that hangs. To change that, edit `timeout` of `ci` in
+  `.config/mise/conf.d/template.toml`.
+- **A task that passes prints one line**, and one that fails prints all it wrote. `mise tasks log <task>` prints the last run
+  again. mise keeps one log for each task and checkout, outside the project, in a file that only you can read.
+- **A task whose output is its result** needs `output = "interleave"`, such as `dev` or a task that prints JSON.
+- **To see everything as it happens**, run `mise run --output prefix <task>`.
+
+A check that takes minutes runs in CI alone. In the [Godot profile](#godot), these refuse to run anywhere else, and say what to
+run instead:
+
+| Refuses | Run instead |
 |---|---|
-| `./r` | every check, as `mise run ci` |
-| `./r setup` | [the setup](#setup), also where mise is missing |
-| `./r test [target]`, `./r lint`, `./r build`, `./r fmt` | that task. Only `fmt` rewrites your sources |
-| `./r ci:<name>` | one check. `test:<name>` and `fmt:<name>` work too |
-| `./r log <task> [page]` | 20 lines of the task's last log |
+| `test` and `ci:godot-test` without a target | `mise run test <folder, file or test>` |
+| `ci:godot-playtest`, every scenario at once | `mise run playtest <scenario>` |
+| `ci:godot-export` | `mise run export:release linux`, when the change is about the export |
 
-When everything passes, you get one line, such as `ok ci: 12 passed, 2 skipped`. It counts tasks. After a failure, you get
-the task with its exit status and at most five lines that say why. The last line is the command for more detail:
+To keep a slow check of your own in CI, run `scripts/only-in-ci.sh` first, with the command that people run instead:
 
-```text
-failed ci:test: exit 1
-  packages/cart/tests/test_cart.py:5: AssertionError
-  more: ./r log ci:test 2
-not run: ci:lint ci
+```toml
+[tasks."ci:e2e"]
+sources = ["src/**", "tests/e2e/**"]
+run = ["scripts/only-in-ci.sh 'mise run e2e <file>'", "pnpm exec playwright test"]
 ```
-
-| Result | Means |
-|---|---|
-| `failed` | the task ran and found a problem |
-| `timed out` | the task still ran at the time limit, so mise stopped it. The lines are the last ones it printed |
-| `blocked` | the task couldn't start, such as when a tool is missing, so nothing was verified |
-| `skipped` | nothing that the task reads changed since it last passed, or it isn't for this machine |
-| `not run` | mise stopped after the failure, as `mise run` does. Run `./r` again after the fix |
-
-- **The result comes from mise**, never from the text of the output. `./r` returns the exit status of the task.
-- **`./r` ignores the filters of a Git hook and of CI**, `CHECK_STAGED` and `CI_BASE`, so it always checks every file.
-- **A run ends after 10 minutes**, with everything that it started, so that an agent never waits on a hung command. When your
-  checks take longer, change `task.timeout` in `.config/mise/config.r.toml`. `MISE_TASK_TIMEOUT=30m ./r` sets another limit
-  for one run. mise can't stop a task with `raw = true`.
-- **mise keeps the logs** outside the project, in a file that only you can read. There is one for each task and checkout, of
-  at most 4 MiB, and the next run replaces it.
-- **Secrets show as `[redacted]`**, in the output and in the logs. This covers the values of at least four characters in
-  the variables that `redactions` names in `.config/mise/config.r.toml`, such as `*TOKEN` and `*PASSWORD`. Add the name of
-  any other secret there. mise doesn't hide a secret that a task reads from a file or a server.
-- **To debug a task**, use `mise run <task>`, which prints everything as before.
-
-A project that already has a file or folder named `r` keeps it. Copier then answers `false` to `r_command` and reports the
-collision. Without `./r`, the project's `AGENTS.md` has the `mise run` commands. To get `./r` later, rename yours, then run
-`copier update --defaults --data r_command=true` as in [Template updates](#template-updates).
 
 ### Give a check a bigger runner
 
@@ -563,6 +549,7 @@ lychee = "0.24.2"
 [tasks.test]
 description = "The links in the documents, or only in a folder or file. There are no application tests"
 usage = 'arg "[target]" help="Check only this folder or file, such as docs/guide.md"'
+output = "interleave"
 depends = ["ci:links {% if usage.target %}{{ usage.target | quote }}{% endif %}"]
 run = 'echo "Application tests: not applicable, because this project has only documents"'
 
@@ -637,7 +624,8 @@ shell's startup file. Then restart Paseo, so that its agents have it too:
 | test one package, folder, file or test | `mise run test packages/cart` |
 | run two checks at once | `mise run ci:test packages/cart ::: ci:ruff`; what both need first runs once |
 | run one command with the project's tools | `mise exec -- uv run pytest -vv packages/cart` |
-| run every check | `mise run ci` |
+| build, and lint what differs from the default branch | `mise run ci` |
+| lint every file | `mise run lint` |
 
 A new project's `test` hands its target to `ci:test`, and `ci:test` hands it to your test tool. This change sets that up for
 pytest:
@@ -671,7 +659,7 @@ pytest:
   an option such as `--version` as a file that doesn't exist.
 - **Check what the tool does without a match.** A typo in the target must not look like a pass, so
   [an empty run has to fail](#define-the-tests).
-- **Only a task with `usage` checks its arguments.** `mise run ci packages/cart` runs every check, because mise drops
+- **Only a task with `usage` checks its arguments.** `mise run lint packages/cart` checks every file, because mise drops
   the arguments of a task that only has `depends`. A project from before this section adds `usage` and the longer `depends`
   from the template's
   [`mise.toml.jinja`](https://git.nickdavenock.pro/Thedougler/repo-template/src/branch/main/mise.toml.jinja) to its
@@ -845,9 +833,10 @@ This change adds a development server for the files in `docs/`, the tool that it
  [tools]
 +"npm:http-server" = "14.1.1"
  # node = "24.22.3"
-@@ -14,2 +15,5 @@
+@@ -14,2 +15,6 @@
  
 +[tasks.dev]
++output = "interleave"
 +run = "http-server docs -a 127.0.0.1"
 +
  [tasks.test]
@@ -1095,7 +1084,7 @@ At a commit, every job but `workflows` reads only the staged files. A merge comm
 
 ## Documentation checks
 
-The checks `ci:markdown` and `ci:prose` read the documentation. CI and [the Git hooks](#git-hooks) read only the files that
+The checks `ci:markdown` and `ci:prose` read the documentation. CI, `mise run ci` and [the Git hooks](#git-hooks) read only the files that
 changed, and `mise run lint` reads all of them. Like the other checks of files, it includes a new file that Git doesn't
 track yet, and leaves out those that `.gitignore` lists and those that you deleted.
 

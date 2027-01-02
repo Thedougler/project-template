@@ -1,6 +1,5 @@
 {#- What a project's agents read first. AGENTS.md beside this file is about this repository alone, and Copier leaves it out.
     Context7: /copier-org/copier, "templates_suffix file next to one without it" -#}
-{%- set run = './r' if r_command else 'mise run' -%}
 # AGENTS.md
 
 **Velocity over ceremony, automation over manual.** Take the shortest path to a working result, and automate any step
@@ -76,13 +75,8 @@ what they can observe when it has worked. For example:
 ## Development commands
 
 ```sh
-{% if r_command -%}
-./r setup   # tools, dependencies and agent skills, also where mise is missing
-./r         # every check; `./r ci:<name>` runs one
-{%- else -%}
 mise run setup   # tools, dependencies and agent skills; `scripts/setup.sh` where mise is missing
-mise run ci      # every check; `mise run ci:<name>` runs one
-{%- endif %}
+mise run ci      # build, and lint what differs from the default branch; `mise run ci:<name>` runs one check
 ```
 
 Setup is idempotent and runs when a session starts or resumes. Run it yourself in each worktree that you create.
@@ -130,40 +124,26 @@ CI, image builds, hooks and the software factory call the same names, so put a n
 task. The [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#the-standard-tasks)
 says how to extend one.
 
-{% if r_command -%}
-Verify a change with `./r`. It runs these tasks and prints one line when they pass, which counts tasks, not tests:
+Verify a change once: run `mise run ci`, and the one test that covers the change. Then push, and CI runs the rest.
 
 | Command | Does |
 |---|---|
-| `./r` | every check, as `mise run ci` |
-| `./r setup` | sets up the checkout, also where mise is missing |
-| `./r test [target]`, `./r lint`, `./r build`, `./r fmt` | that task; only `fmt` rewrites sources |
-| `./r ci:<name>` | one check; `test:<name>` and `fmt:<name>` work too |
-| `./r log <task> [page]` | 20 lines of the task's last log; page 1 is the start |
-
-`failed` means that the task ran and found a problem: fix what the lines below it name. `timed out` means that it
-still ran after 10 minutes: find out what it was waiting for in the lines below it. `blocked` means that the
-task could not start, such as when a tool is missing, so it says nothing about your change: fix what it names first. `skipped` means that nothing the task reads
-changed since it last passed, or that it isn't for this machine. `more:` is the command that shows the rest, and
-`mise run <task>` gives the raw output.
-{%- else -%}
-Verify a change with `mise run`:
-
-| Command | Does |
-|---|---|
-| `mise run ci` | every check |
+| `mise run ci` | builds, and runs each check of `lint` that your changes touch since the default branch |
 | `mise run setup` | sets up the checkout; `scripts/setup.sh` where mise is missing |
-| `mise run test [target]`, `mise run lint`, `mise run build`, `mise run fmt` | that task; only `fmt` rewrites sources |
+| `mise run test <target>` | the tests of one package, folder or file |
+| `mise run lint`, `mise run build`, `mise run fmt` | that task, over every file; only `fmt` rewrites sources |
 | `mise run ci:<name>` | one check |
+| `mise tasks log <task>` | prints what the task's last run wrote |
 
-When a task fails because it ran and found a problem, fix what its output names. When a tool or a program is missing
-(exit status 127), the failure says nothing about your change: fix the setup first.
-{%- endif %}
+A task that passes prints one line, and one that fails prints all it wrote: fix what that names. `sources up-to-date` means
+that nothing the task reads changed since it last passed. When a tool or a program is missing (exit status 127), the failure
+says nothing about your change: fix the setup first. A slow check refuses to run outside CI, and
+names what to run instead.
 
 Use the project's tasks before you write a command of your own:
 
 - `mise tasks` lists them, and `mise run <task> --help` shows what one accepts.
-- For part of the tests, pass the target: `{{ run }} test packages/cart`. If the {{ 'log' if r_command else 'output' }} shows that everything ran, the
+- For part of the tests, pass the target: `mise run test packages/cart`. If the log shows that everything ran, the
   task ignores its arguments. Fix the task.
 - For several checks, use one command: `mise run ci:test packages/cart ::: ci:lint`.
 - To try something once, use the project's tools: `mise exec -- <command>`.
@@ -190,7 +170,7 @@ rules of each language.
 **Fix what a linter or formatter finds.** Every finding is in scope, whoever wrote the code and whatever your task is: also
 one that was there before, and all those that a new linter or a template update uncovers.
 
-1. Run `{{ run }} fmt`, which fixes what a tool can, then `{{ run }} lint`, which reads every file. CI and the hooks read
+1. Run `mise run fmt`, which fixes what a tool can, then `mise run lint`, which reads every file. CI and the hooks read
    some kinds of files only when they change, so an old finding shows up here first.
 2. Fix the code for each finding that is left, in the same pull request, in a commit of its own.
 3. Add an exception only when the linter is wrong: the code is correct, and you can say why. Limit it to that rule on that
@@ -203,9 +183,9 @@ one that was there before, and all those that a new linter or a template update 
   pre-push hook, and no CI. So give each language its own test task, whose `sources` name that language's files. A check that
   runs for a change it can't fail on is a defect: [narrow its `sources`](docs/agents/tasks.md#write-a-check) in the same pull request.
 - The evidence for a change is a pass from each check whose `sources` cover the files you changed. Run each one once, with
-  `{{ run }} ci:<name>`, and again only when its inputs changed or it failed. CI runs the rest. `mise tasks info ci:<name>`
+  `mise run ci:<name>`, and again only when its inputs changed or it failed. CI runs the rest. `mise tasks info ci:<name>`
   shows a check's `sources`.
-- **Only a test that ran is evidence.** While `{{ run }} test` fails with "No tests are defined", nothing is verified: define
+- **Only a test that ran is evidence.** While `mise run test` fails with "No tests are defined", nothing is verified: define
   the tests, or say that the project has none, as the
   [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#define-the-tests)
   shows. When a tool is missing, the setup fails or a run reaches its time limit, no test failed either: fix that first,

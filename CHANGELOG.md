@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.0.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.27.1...3.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* make the quick checks the default and drop ./r ([#186](https://git.nickdavenock.pro/Thedougler/repo-template/issues/186))
+
+### Features
+
+* make the quick checks the default and drop ./r ([#186](https://git.nickdavenock.pro/Thedougler/repo-template/issues/186)) ([44797d4](https://git.nickdavenock.pro/Thedougler/repo-template/commit/44797d4adbecd9e3ca6fe8f763964aab9507b26f))
+
+## [2.27.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.27.0...2.27.1) (2027-01-02)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency jdx/mise to v2027.1.1 ([#187](https://git.nickdavenock.pro/Thedougler/repo-template/issues/187)) ([1ea06e5](https://git.nickdavenock.pro/Thedougler/repo-template/commit/1ea06e5b43d375a92bb6c969d4c3d9afd19c2d63))
+
 ## [2.27.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.26.2...2.27.0) (2027-01-02)
 
 

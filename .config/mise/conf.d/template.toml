@@ -5,6 +5,14 @@
 # Context7: /jdx/mise, "Split config with conf.d" and "layered task definitions"
 min_version = "2026.12.14"
 
+# A task that passes prints one line, and one that fails prints all it wrote. mise keeps the output of each task's last run, in
+# a file that only you can read, and `mise tasks log <task>` prints it. A task whose output is its result, or that runs until
+# you stop it, sets `output = "interleave"`.
+# Context7: /jdx/mise, "task.output summary", "task.logs"
+[settings]
+task.output = "summary"
+task.logs = true
+
 # What the npm tools below run on. A project that uses Node.js pins its own version in mise.toml, which wins over this one.
 [tools]
 node = "26.15.1"
@@ -66,6 +74,7 @@ enable_tools = []
 run = "scripts/setup-fgj.sh"
 
 [tasks."setup:skills"]
+output = "interleave" # it warns about what it couldn't install, and passes
 description = "Install Nick's and Matt Pocock's agent skills, those for game development, the others skill-writer loads, and Vale's plugin for omp, for this user when they are missing; `--update` updates what is there"
 tools = { "npm:skills" = "1.13.1" }
 run = "scripts/setup-skills.sh"
@@ -98,8 +107,12 @@ description = "Fix the formatting: every fmt:<name> task"
 depends = ["fmt:*"]
 
 [tasks.ci]
-description = "Every check CI runs"
-depends = ["ci:*"]
+description = "Build, and lint what differs from the default branch. CI itself runs each `ci:*` task that a change touches, also the slow ones"
+depends = ["build"]
+enable_tools = []
+tools = { jq = "1.8.2" }
+timeout = "10m" # so that no agent waits on a hung check
+run = "scripts/lint-changes.sh"
 
 # Each shared check names the only tools (`enable_tools`) and system packages (`vars.system_packages`, which CI's
 # plan reads) of the project it runs with, so CI installs nothing else for it, and reads only the files that changed where it

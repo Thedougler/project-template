@@ -11,18 +11,7 @@ cd "$repo"
 tmp=$(mktemp -d)
 trap 'git -C "$repo" worktree remove --force "$tmp/tree" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 
-lint() {
-  local base
-  base=$(git merge-base HEAD origin/HEAD 2>/dev/null) || {
-    mise run lint
-    return
-  }
-  set -f # the names hold a glob; --affected takes `lint` itself as one task
-  # shellcheck disable=SC2046
-  CI_BASE=$base mise run --affected --affected-committed --affected-base "$base" --affected-head HEAD \
-    $(mise tasks info lint --json | jq -r '.depends | join(" ::: ")')
-  set +f
-}
+lint() { "$repo/scripts/lint-changes.sh" --affected-committed --affected-head HEAD; }
 
 head=$(git rev-parse HEAD)
 done_commits=" "

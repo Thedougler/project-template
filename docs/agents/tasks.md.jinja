@@ -4,6 +4,9 @@ Read this page before you add or change a task or a check. `AGENTS.md` says how 
 
 ## Turn a command into a task
 
+A task that passes prints one line. Set `output = "interleave"` on a task whose output is its result, or that runs until
+someone stops it, such as `dev`.
+
 When you repeat a command, make it a task in `mise.toml`. When only its target changes, give the task an argument, as the
 [README of `Thedougler/repo-template`](https://git.nickdavenock.pro/Thedougler/repo-template#run-part-of-the-checks)
 shows. The skill `project-commands` says more, where you have it.
@@ -21,6 +24,8 @@ only the checks that a change touches, so give each one:
   - A pattern that starts with a wildcard, such as `**/*.ts`, stops at documents and agent files, and a `.md` file counts
     only for a pattern that ends in `.md`. When the check reads those, name `docs/**`, `.omp/**`, `.github/**` or `**/*.md` too.
   - Put slow tests in a task of their own, such as `ci:e2e`, with only the files that those tests run.
+- For a check that takes minutes, `scripts/only-in-ci.sh` as the first command: outside CI, it stops the check and prints
+  what to run instead. `run = ["scripts/only-in-ci.sh 'mise run test <folder>'", "<the slow command>"]`.
 - `enable_tools`: the tools from `[tools]` that it runs with. CI installs only these. Use `[]` for none. Give it to the
   tasks in its `depends` as well.
 - `vars = { system_packages = "apt:libpq-dev" }`: the same for the packages from `[bootstrap.packages]`. Put spaces
