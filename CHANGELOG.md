@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/3.0.0...3.0.1) (2027-01-02)
+
+
+### Documentation
+
+* the commands ci-events, ci-report and forge are in Thedougler/factory ([#192](https://git.nickdavenock.pro/Thedougler/repo-template/issues/192)) ([c57db2c](https://git.nickdavenock.pro/Thedougler/repo-template/commit/c57db2c043f1ef3d46a33ca0961f655343e43ab9))
+
 ## [3.0.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.27.1...3.0.0) (2027-01-02)
 
 

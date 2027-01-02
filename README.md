@@ -682,7 +682,8 @@ The task installs, in this order:
    (`mise.setup.toml`).
 5. `setup:vale`: the Vale styles for [the prose check](#documentation-checks).
 6. `setup:fgj`: the login of [`fgj`](docs/agents/issue-tracker.md#connect), which is git's own for this project's server.
-7. `setup:skills`: the agent skills, [Nick's](https://git.nickdavenock.pro/Thedougler/skills-src),
+7. `setup:skills`: the agent skills, Nick's from [skills-src](https://git.nickdavenock.pro/Thedougler/skills-src) and
+   [factory](https://git.nickdavenock.pro/Thedougler/factory),
    [Matt Pocock's](https://github.com/mattpocock/skills), those for
    [game development](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) in Godot and on the web, and the two
    others that `skill-writer` loads, `cli-for-agents`
