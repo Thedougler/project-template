@@ -140,6 +140,13 @@ outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-session-start.sh"
 
+[tasks."test:hide-skills"]
+description = "omp hides the skills that don't fit the repository"
+sources = ["scripts/hide-skills.mjs", "scripts/sync-main.sh", ".omp/config.yml", ".omp/config.yml.jinja", "shared/test-hide-skills.sh", "shared/mise.toml", "shared/run.sh"]
+outputs = []
+enable_tools = []
+run = "shared/run.sh ./test-hide-skills.sh"
+
 [tasks."test:fgj"]
 description = "The setup signs fgj in with git's login"
 sources = ["scripts/setup-fgj.sh", ".config/mise/conf.d/template.toml", "shared/test-fgj.sh", "shared/mise.toml", "shared/run.sh"]

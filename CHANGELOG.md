@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.21.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.20.1...2.21.0) (2027-01-02)
+
+
+### Features
+
+* hide the skills that a repository doesn't use from omp ([#151](https://git.nickdavenock.pro/Thedougler/repo-template/issues/151)) ([259bcaa](https://git.nickdavenock.pro/Thedougler/repo-template/commit/259bcaace58c185eb0ea1bc5d6af44c51bb8817f))
+
 ## [2.20.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.20.0...2.20.1) (2027-01-02)
 
 

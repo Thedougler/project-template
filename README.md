@@ -293,7 +293,7 @@ alone:
 | [The linter and formatter tasks](#linters-and-formatters), CI, the image build, [the Git hooks](#git-hooks), the dev container check, [the issue and pull request templates](#issue-and-pull-request-templates) and Renovate's config (`.github/`, and `.forgejo/` for [CI on Forgejo](#forgejo-or-github)) | `README.md`, `GLOSSARY.md`, [its list of accepted words](#documentation-checks), and `AGENTS.md`'s overview, commands and own checks |
 | [How releases are made](#releases) (`release-please-config.json`), in a private project | Its version (`.release-please-manifest.json`) and `CHANGELOG.md`, which release-please writes |
 | The dev container, `scripts/`, and [what Paseo runs](#paseo-worktrees) (`paseo.json`, `.worktreeinclude`), apart from [a project's additions](#extend-the-workspace) | `.gitignore`, which starts with the usual caches, build outputs and `.env` files, and [which documents it shares](#share-the-projects-documents), in `.github/knowledge.toml` |
-| `AGENTS.md`'s opening paragraph and its sections from "The standard tasks" on, `docs/agents/`, `CLAUDE.md`, and the session-start hooks of Claude Code and omp, which [switch to the latest `main` and run setup](#setup), [update your agent skills](#agent-skill-updates) and report [a conflicted template update](#template-updates) | Its code and other docs |
+| `AGENTS.md`'s opening paragraph and its sections from "The standard tasks" on, `docs/agents/`, `CLAUDE.md`, and the session-start hooks of Claude Code and omp, which [switch to the latest `main` and run setup](#setup), [update your agent skills](#agent-skill-updates), [hide the skills that don't fit](#setup) in omp and report [a conflicted template update](#template-updates) | Its code and other docs |
 | omp's agents `skill-writer`, which writes the text agents read, `red-phase`, which writes the failing tests first, and `researcher`, which looks facts up on the web (`.omp/agents/`), their settings (`.omp/config.yml`), and the skills `agent-design` and `red-phase` (`.agents/skills/`) | Its own agents and skills, beside them |
 | In a private project, [the MCP servers](#mcp-servers) of omp and Claude Code (`.mcp.json`) | Its own servers, above them |
 
@@ -699,6 +699,14 @@ Before setup, the session-start hook runs `scripts/sync-main.sh`, which switches
 `origin/main`. It leaves the checkout on its commit in CI, in a Claude Code cloud session, in a linked worktree, on a
 detached HEAD, with uncommitted changes or untracked files, or when the remote doesn't answer in 15 seconds. A resumed session stays on its branch
 and runs setup there.
+
+A new omp session then runs `scripts/hide-skills.mjs`, before the agent gets its list of skills. It hides the skills that
+the repository doesn't use, under `disabledExtensions` in `.omp/config.yml`. A skill that was just used here stays. That
+signal fades over the weeks, and omp's judge model decides more and more. The agent sees which skills were hidden,
+and brings back those that its task needs. A hidden skill has no `/skill:<name>` command either: to get one back,
+delete its line and use the skill.
+
+`scripts/hide-skills.mjs --help` has the details. To turn it off, delete the script.
 
 | To add | Edit |
 |---|---|

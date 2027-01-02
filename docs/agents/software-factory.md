@@ -40,7 +40,7 @@ Leave the next labels off a new issue. The command `label-issues` sets them, and
   - `p2`: medium. Challenging, but well specified and scoped.
   - `p3`: low. Mechanical, easy and unambiguous.
 - `too-big`: more than one agent session can finish. The skill `to-tickets` says how to split it.
-- `stale`: no activity for 14 days or 300 commits, so it may be out of date.
+- `stale`: no activity for 14 days, so it may be out of date.
 
 Write the body in the sections of the matching form in `.github/ISSUE_TEMPLATE/`, each field's label as a `###` heading. Read the file itself, because neither `fgj` nor `gh` offers the forms. A project without one uses [the account's](https://github.com/Thedougler/.github/tree/main/.github/ISSUE_TEMPLATE). The agent that resolves the issue starts from this text alone:
 
