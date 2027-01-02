@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.21.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.21.0...2.21.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* let the researcher agent write its findings to a Markdown file ([#153](https://git.nickdavenock.pro/Thedougler/repo-template/issues/153)) ([21c59ff](https://git.nickdavenock.pro/Thedougler/repo-template/commit/21c59ff33b550949798cacca49c935ae090b2179))
+
 ## [2.21.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.20.1...2.21.0) (2027-01-02)
 
 
