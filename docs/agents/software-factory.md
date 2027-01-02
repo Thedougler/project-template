@@ -29,13 +29,18 @@ Give an issue exactly one state label when you open it. The queues read only tha
 
 Add each of these labels that applies:
 
-- `p0`, `p1`, `p2` or `p3`, at most one: the queues take a lower number first, and older issues first within a level.
-  - `p0`: urgent, such as an outage, data loss, or a security hole.
-  - `p1`: what Nick asked for next, or what other work waits on.
-  - `p2`: normal. An issue with no level ranks the same, so leave it off.
-  - `p3`: can wait until nothing else is queued.
-- `blocks-merging`: a check fails on the default branch, which blocks every pull request. Goes before every level.
+- `blocks-merging`: a check fails on the default branch, which blocks every pull request. The factory takes it first, and then the oldest issue.
 - `docs-only`: changes only documentation or agent instructions. The factory then doesn't write tests for the issue.
+
+Leave the next labels off a new issue. The command `label-issues` sets them, and Nick corrects them. An issue keeps its state and its place in the queue whichever of them it has:
+
+- `p0`, `p1`, `p2` or `p3`: the effort that the issue needs from an agent.
+  - `p0`: xhigh. Architecture, planning or a design that other work builds on, with subtle judgement calls.
+  - `p1`: high. Needs judgement, but other work doesn't build on it as much. Most complex issues are here.
+  - `p2`: medium. Challenging, but well specified and scoped.
+  - `p3`: low. Mechanical, easy and unambiguous.
+- `too-big`: more than one agent session can finish. The skill `to-tickets` says how to split it.
+- `stale`: no activity for 14 days or 300 commits, so it may be out of date.
 
 Write the body in the sections of the matching form in `.github/ISSUE_TEMPLATE/`, each field's label as a `###` heading. Read the file itself, because neither `fgj` nor `gh` offers the forms. A project without one uses [the account's](https://github.com/Thedougler/.github/tree/main/.github/ISSUE_TEMPLATE). The agent that resolves the issue starts from this text alone:
 

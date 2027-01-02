@@ -681,8 +681,8 @@ The task installs, in this order:
    [game development](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) in Godot and on the web, and the two
    others that `skill-writer` loads, `cli-for-agents`
    from [Cursor](https://github.com/cursor/plugins) and `find-docs` from
-   [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the commands `ci-events` and `next-issue` in
-   `~/.local/bin`. Where omp is installed, it also gets [Vale's plugin](#vale-in-omp). They
+   [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the commands `ci-events`, `next-issue` and
+   `label-issues` in `~/.local/bin`. Where omp is installed, it also gets [Vale's plugin](#vale-in-omp). They
    [update themselves](#agent-skill-updates) after that.
 8. `setup:hooks`: [the Git hooks](#git-hooks).
 9. `setup:project`: the project's own steps.
