@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.22.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.21.1...2.22.0) (2027-01-02)
+
+
+### Features
+
+* add a skill that says which project an issue belongs in ([#156](https://git.nickdavenock.pro/Thedougler/repo-template/issues/156)) ([c2c7210](https://git.nickdavenock.pro/Thedougler/repo-template/commit/c2c72101e3609ce4fe61aa25c1d584b9a3d72c89))
+
 ## [2.21.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.21.0...2.21.1) (2027-01-02)
 
 
