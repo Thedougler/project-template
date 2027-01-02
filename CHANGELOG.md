@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.27.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.26.2...2.27.0) (2027-01-02)
+
+
+### Features
+
+* never hide find-skills or the skills that a project lists in .omp/keep-skills.txt ([#184](https://git.nickdavenock.pro/Thedougler/repo-template/issues/184)) ([4337600](https://git.nickdavenock.pro/Thedougler/repo-template/commit/4337600dddfc66d8857755e40bd01dee2f0f8084))
+
 ## [2.26.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.26.1...2.26.2) (2027-01-02)
 
 
