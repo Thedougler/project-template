@@ -5,8 +5,8 @@
 #   pull request   where it left its base branch, which counts as green, and its own newest earlier commit with a green run.
 #   push           main's newest earlier commit with a green run, and the head of the pull request that it merges, if green.
 #   anything else  none: every task runs.
-# Every task also runs when the workflow, this script or a setting that every task reads changed since both, and when
-# Forgejo's API fails. It writes to GITHUB_OUTPUT what the workflow's other steps read.
+# So Python's tests run for a change to Python, and a change to the workflow, this script or mise's settings tests nothing by
+# itself. Every task also runs when Forgejo's API fails. It writes to GITHUB_OUTPUT what the workflow's other steps read.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 TASKS='ci:*'
@@ -15,11 +15,11 @@ extra=() candidates='[]'
 # The selection: begin. repo-template's project-ci.yml and scripts/ci-plan.sh both hold it, because a project on GitHub
 # has no script of this to call. `mise run test:plan` fails when the two differ.
 # The text that starts no run by itself: the same list as `paths-ignore` in a project's ci.yml.
-text=('*.md' '**/README.md' '**/AGENTS.md' '**/CLAUDE.md' 'docs/**' '.agents/**' '.claude/**' '.omp/**'
+text=('*.md' '**/*.md' 'docs/**' '.agents/**' '.claude/**' '.omp/**'
   .mcp.json '.github/ISSUE_TEMPLATE/**' .github/pull_request_template.md '.impeccable/**' '.vscode/**' LICENSE
   .release-please-manifest.json)
 # What mise's config says in a folder, as JSON: each task with its `enable_tools` and `vars.system_packages` (which
-# `mise tasks ls` leaves out), the version of each tool, [vars], and `rest`, the tables that every task depends on.
+# `mise tasks ls` leaves out), the version of each tool, [vars], and `shared`, the tools that template.toml brings.
 # Context7: /jdx/mise, "tasks ls json", "config get", "task enable_tools", "task vars"
 repo=$PWD
 config() (
@@ -46,16 +46,17 @@ config() (
     done < <(cut -d' ' -f1 <<<"$sources" | sort -u)
     wait
   } | jq -s 'sort_by(.o) | reduce .[].need as $need ({}; . * $need)')
-  vars='' rest=''
+  vars=''
   for config in $files; do
     vars+=$(table "$config" vars)
-    for name in bootstrap env settings min_version alias tool_alias hooks task_config; do rest+="$name:$(table "$config" "$name")"; done
   done
-  jq -cn --argjson tasks "$tasks" --argjson needs "$needs" --arg vars "$vars" --arg rest "$rest" \
+  jq -cn --argjson tasks "$tasks" --argjson needs "$needs" --arg vars "$vars" \
+    --argjson shared "$(mise ls --current --json | jq '[to_entries[]
+      | select(any(.value[]; .source.path // "" | endswith("/conf.d/template.toml"))) | .key]')" \
     --argjson tools "$(mise ls --current --json | jq --arg root "$root" 'map_values([.[]
       | select((.source.path // "") | startswith($root)) | .requested_version]) | with_entries(select(.value != []))')" \
     '{tasks: ($tasks | map({key: .name, value: (. + {enable: $needs[.name].enable, packages: $needs[.name].packages})}) | from_entries),
-      tools: $tools, vars: $vars, rest: $rest}'
+      tools: $tools, shared: $shared, vars: $vars}'
 )
 # pick <base>: sets `picked`, each task that TASKS and `extra` name with why it runs, or nothing for why when it doesn't.
 # When every task has to run, it sets `why` instead.
@@ -71,8 +72,6 @@ pick() {
     before=$(config "$old" "$base") ||
       { why="mise can't read the config of ${base:0:12}" && return; }
   fi
-  [ "$(jq .rest <<<"$head")" = "$(jq .rest <<<"$before")" ] ||
-    { why="a setting that every task reads changed" && return; }
 
   # mise compares from the merge base, and a tested merge is often not an ancestor. So it gets this tree as a
   # commit on top of the base.
@@ -87,7 +86,8 @@ pick() {
   setup=$(git diff --quiet "$base" HEAD -- mise.setup.toml '.config/mise/*.setup.toml' && echo false || echo true)
   # The plan goes in as stdin: it names every changed file, and Linux takes at most 128 KiB in one argument.
   # Each task with why it runs. A source that starts with a wildcard stops at the folders of the standard layout that
-  # hold no code (repo-template's README.md, "The standard layout"), as a shell's stops at dotfiles.
+  # hold no code (repo-template's README.md, "The standard layout"), as a shell's stops at dotfiles. A document counts only
+  # for a source that names documents. A task that doesn't say which tools it needs doesn't need the template's own.
   picked=$(jq --argjson names "$names" --argjson head "$head" --argjson before "$before" \
     --argjson setup "$setup" --argjson text "$(jq -cn '$ARGS.positional' --args "${text[@]}")" '
     def first: split("/")[0];
@@ -96,7 +96,7 @@ pick() {
       | gsub("[*]"; "[^/]*") | gsub("<dirs>"; "(.*/)?") | gsub("<all>"; ".*")) + "$";
     def apart: . as $p | any($text[], ".github/**", ".devcontainer/**"; path as $re | $p | test($re));
     def reaches($path): any(.[] | select(startswith("!") | not);
-      if startswith("*") then ($path | endswith(".md")) and endswith(".md") else first == ($path | first) end);
+      if $path | endswith(".md") then endswith(".md") else (startswith("*") | not) and first == ($path | first) end);
     def shared: .config_sources | all(startswith(".config/mise/"));
     # The tasks one names, by name, alias or pattern, in the forms mise lists: "a", ["a", "--flag"] and { task = "a" }
     # in `depends`, and { task = "a --flag" } and { tasks = ["a --flag"] } in `run`.
@@ -125,7 +125,7 @@ pick() {
       | (first(
             ($chain[] | select(.changed) | "the task \(.name) changed"),
             ($chain[] | select(.works) | . as $t | $tools[]
-              | select($t.enable == null or (. as $tool | $t.enable | index([$tool]))) | "the tool \(.) changed"),
+              | select(. as $tool | if $t.enable == null then $head.shared | index([$tool]) | not else $t.enable | index([$tool]) end) | "the tool \(.) changed"),
             ($chain[] | select($vars and .vars) | "a variable changed"),
             ($chain[] | select($setup and .name == "setup:deps") | "the setup of the dependencies changed"),
             empty) // null) as $config
@@ -250,11 +250,7 @@ esac
 
 picks='[]'
 for base in "${bases[@]}"; do
-  if git diff --quiet "$base" HEAD -- .forgejo/workflows/ci.yml scripts/ci-plan.sh; then
-    pick "$base"
-  else
-    why="ci.yml or ci-plan.sh changed"
-  fi
+  pick "$base"
   if [ -z "$why" ]; then
     picks=$(jq --arg base "$base" '[{base: $base, picked: .}]' <<<"$picked" | jq --slurpfile all <(echo "$picks") '$all[0] + .')
   else

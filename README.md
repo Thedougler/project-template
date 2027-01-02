@@ -358,13 +358,16 @@ On Forgejo, `ci.yml` runs the checks that `scripts/ci-plan.sh` picks. On GitHub,
 [project-ci](https://github.com/Thedougler/.github/blob/main/.github/workflows/project-ci.yml). When the project needs different
 CI, edit the first, or replace that call with jobs of its own. Both do the least work that proves a change:
 
-- **No workflow for text alone.** [The Git hooks](#git-hooks) check it, hook scripts included. Changes confined to root Markdown,
-  `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/`, `LICENSE`, agent settings or editor settings skip CI and image
-  builds. Other Markdown, such as `src/page.md`, can be part of the product.
-- **Only the checks the change touches.** A check runs when a file in its `sources` changed.
+- **No workflow for text alone.** [The Git hooks](#git-hooks) check it, hook scripts included. Changes confined to
+  Markdown, `docs/`, skills, `LICENSE`, agent settings or editor settings skip CI. The image build skips them too. Only
+  Markdown in a folder such as `src/` still starts it, because an image can contain that.
+- **Only the checks the change touches.** A check runs when a file in its `sources` changed. Python's tests run for changed
+  Python, TypeScript's for changed TypeScript and Godot's for a changed game, when each has
+  [a task of its own](#define-the-tests).
   [The standard layout](#the-standard-layout) keeps documents and agent files away from the checks of the code.
 - **An edit to the mise config** runs a check when it changes the check's task, or a tool, variable or task that it
-  depends on. A comment runs none. A change to `[env]`, `[settings]` or `[bootstrap.packages]` runs every check.
+  depends on. A comment runs none, and neither does a change to `[env]`, `[settings]`, `[bootstrap.packages]` or the workflow.
+  A new version of a tool of the template's runs only the checks that name it in `enable_tools`.
 - **Only the tools those checks need.** A check that lists its tools in `enable_tools` gets those alone. If one
   of the checks has no list, CI installs all of them.
 - **Only the system packages those checks need**, when [every one of them lists its packages](#limit-the-system-packages-of-a-check).
@@ -389,8 +392,7 @@ A check stays out when nothing it reads or runs with changed since one of these 
 | Push to `main` | the newest earlier commit of `main` that passed, and the head of the pull request it merges, if that passed |
 
 So a release, or a merge whose pull request was behind `main` by only a release, runs none of the slow checks again. Every
-check runs when the last 20 commits of `main` have no green run, when `ci.yml` or `scripts/ci-plan.sh` changed, and when
-Forgejo's API doesn't answer. The **Plan** step logs the commits, and the reason each check runs.
+check runs when the last 20 commits of `main` have no green run, and when Forgejo's API doesn't answer. The **Plan** step logs the commits, and the reason each check runs.
 
 ### The commits that GitHub compares with
 
@@ -573,6 +575,22 @@ vars = { system_packages = "" }
 run = 'lychee --offline --no-progress "./${usage_target:-docs}"'
 ```
 
+- **Each language has its own test task,** whose `sources` name its files:
+
+  ```toml
+  [tasks.test]
+  depends = ["ci:test-python", "ci:test-web"]
+
+  [tasks."ci:test-python"]
+  sources = ["**/*.py", "pyproject.toml", "uv.lock"]
+  run = "uv run --frozen pytest -q"
+
+  [tasks."ci:test-web"]
+  sources = ["**/*.ts", "**/*.svelte", "package.json", "pnpm-lock.yaml"]
+  run = 'pnpm exec vitest run ${CI_BASE:+--changed "$CI_BASE"}'
+  ```
+
+  With `src/**` instead, a change to either one runs both. Add the other files that the tests read, such as their data.
 - **An empty run has to fail.** pytest and Vitest fail when they don't find a test, so leave Vitest's `passWithNoTests` off.
   For a tool that passes, such as `node --test` with a pattern that doesn't match, have the task fail.
 - **A failed run isn't always a failed test.** When a tool is missing, the setup fails or a run reaches its time limit,

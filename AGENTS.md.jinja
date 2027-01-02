@@ -198,6 +198,10 @@ one that was there before, and all those that a new linter or a template update 
 
 ## Verification
 
+- **Test what changed, and only that.** Python's tests run for changed Python, TypeScript's for changed TypeScript and
+  Godot's for a changed game. Documents, skills, `AGENTS.md` and every other `.md` file get Vale and the Markdown check in the
+  pre-push hook, and no CI. So give each language its own test task, whose `sources` name that language's files. A check that
+  runs for a change it can't fail on is a defect: [narrow its `sources`](docs/agents/tasks.md#write-a-check) in the same pull request.
 - The evidence for a change is a pass from each check whose `sources` cover the files you changed. Run each one once, with
   `{{ run }} ci:<name>`, and again only when its inputs changed or it failed. CI runs the rest. `mise tasks info ci:<name>`
   shows a check's `sources`.

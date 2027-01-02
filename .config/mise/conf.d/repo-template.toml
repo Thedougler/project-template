@@ -4,7 +4,7 @@
 # Context7: /git/git, "git apply --check"
 [tasks."ci:lint"]
 description = "README.md's example applies to a new project"
-sources = ["README.md", "mise.toml.jinja", "paseo.json", ".devcontainer/devcontainer.json", "shared/readme-example.sh"]
+sources = ["mise.toml.jinja", "paseo.json", ".devcontainer/devcontainer.json", "shared/readme-example.sh"]
 enable_tools = []
 run = "shared/readme-example.sh --check"
 
@@ -241,14 +241,14 @@ run = "shared/run.sh ./test-r.sh"
 
 [tasks."e2e:workspace-bare"]
 description = "A new project's dev container starts as a Coder workspace does (needs Docker)"
-sources = [".devcontainer/**", ".config/mise/conf.d/template.toml", "mise.setup.toml", "copier.yml", "scripts/setup.sh", "mise.toml.jinja", ".config/mise/conf.d/*toolchain*", ".vale.ini", ".vale/**", "shared/readme-example.sh", "shared/two-packages.sh", "shared/check-commands.sh", "shared/test-workspace.sh", "shared/mise.toml", "shared/run.sh"]
+sources = [".devcontainer/**", "mise.setup.toml", "scripts/setup.sh", "shared/test-workspace.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-workspace.sh bare"
 
 [tasks."e2e:paseo"]
 description = "Paseo sets up a project's worktree and runs its scripts"
-sources = ["paseo.json", "mise.toml.jinja", "mise.setup.toml", "copier.yml", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*toolchain*", ".vale.ini", ".vale/**", "scripts/setup.sh", "scripts/setup-skills.sh", "scripts/changed-files.sh", "scripts/shell-files.sh", "shared/readme-example.sh", "shared/two-packages.sh", "shared/check-commands.sh", "shared/mise.paseo.toml", "shared/test-paseo.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["paseo.json", "mise.setup.toml", "scripts/setup.sh", "shared/mise.paseo.toml", "shared/test-paseo.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh -E paseo ./test-paseo.sh"

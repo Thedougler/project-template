@@ -4,7 +4,8 @@
 # Pin each tool to an exact version; Renovate bumps the pins through pull requests.
 #
 # Each check is a task named `ci:<name>` that lists every file it reads as `sources`. CI runs a check only when a change
-# touches one of them, or the check's own task or tools here. `enable_tools` names the [tools] a check runs with, and
+# touches one of them, or the check's own task or tools here. So give each language its own test task, and name its files:
+# `sources = ["**/*.py", "pyproject.toml", "uv.lock"]` runs for a change to Python alone. `enable_tools` names the [tools] a check runs with, and
 # `vars = { system_packages = "apt:<name>" }` its system packages, so CI installs no others for it. What several checks
 # need first (`setup:deps`, `build`) is a plain task they name in `depends`. CI can run it twice, so let it skip what is done.
 #

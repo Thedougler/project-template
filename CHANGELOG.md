@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.24.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.23.0...2.24.0) (2027-01-02)
+
+
+### Features
+
+* run only the tests of the language that changed ([#161](https://git.nickdavenock.pro/Thedougler/repo-template/issues/161)) ([8a127b3](https://git.nickdavenock.pro/Thedougler/repo-template/commit/8a127b377e198a600251dc6bbc43bd47c421e9ad))
+
 ## [2.23.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.22.0...2.23.0) (2027-01-02)
 
 
