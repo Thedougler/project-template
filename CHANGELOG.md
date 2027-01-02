@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.25.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.25.0...2.25.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* leave .ts files out of the shell checks and formatter ([#171](https://git.nickdavenock.pro/Thedougler/repo-template/issues/171)) ([c583bbb](https://git.nickdavenock.pro/Thedougler/repo-template/commit/c583bbbad6829a27918b92cf646d450055883f18))
+
 ## [2.25.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.24.1...2.25.0) (2027-01-02)
 
 
