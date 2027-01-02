@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.20.0...2.20.1) (2027-01-02)
+
+
+### Miscellaneous Chores
+
+* **deps:** update jdx/mise-action action to v5.9.1 ([#149](https://git.nickdavenock.pro/Thedougler/repo-template/issues/149)) ([ea6158b](https://git.nickdavenock.pro/Thedougler/repo-template/commit/ea6158b6b65091bc91875508af2b15304507a24c))
+
 ## [2.20.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.19.4...2.20.0) (2027-01-02)
 
 
