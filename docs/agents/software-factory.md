@@ -42,8 +42,9 @@ Leave the next labels off a new issue. The command `label-issues` sets them, and
 - `too-big`: more than one agent session can finish. The skill `to-tickets` says how to split it.
 - `stale`: no activity for 14 days, so it may be out of date.
 
-Write the body in the sections of the matching form in `.github/ISSUE_TEMPLATE/`, each field's label as a `###` heading. Read the file itself, because neither `fgj` nor `gh` offers the forms. A project without one uses [the account's](https://github.com/Thedougler/.github/tree/main/.github/ISSUE_TEMPLATE). The agent that resolves the issue starts from this text alone:
+Write the body in the sections of the matching form in `.github/ISSUE_TEMPLATE/`, each field's label as a `###` heading. On Forgejo, `forge issue create --template "<form>"` prints them. On GitHub, read the file itself, because `gh` doesn't offer the forms. A project without one uses [the account's](https://github.com/Thedougler/.github/tree/main/.github/ISSUE_TEMPLATE). The agent that resolves the issue starts from this text alone:
 
+- **Benefits** is one line that starts with `Benefits:`, followed by one sentence: what the people who use the product gain, without how it works. The skill `choosing-next-issue` ranks the issue by this line, and reads little else of it.
 - **Acceptance criteria** are a checklist. Each is one behavior that a command, a request or a screen can show to pass or fail: "When the file is empty, `export` exits 0 and writes only the header", not "handles empty files".
 - **Report what you observed**, with the exact command and output. Mark a suspected cause as one.
 - **Say what is out of scope**, and which decisions are already made.

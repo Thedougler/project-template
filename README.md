@@ -48,7 +48,7 @@ Answer `github` when the project:
 | CI | `.forgejo/workflows/ci.yml` runs [the checks a change touches](#what-ci-runs), on the runner `linux` | `ci.yml` in `.github/workflows/` runs [the same](#what-ci-runs) |
 | Images | none. homelab-ops' [`image-builds`](https://github.com/Thedougler/homelab-ops/blob/main/docs/services/image-automation.md#images-on-forgejo) builds an app's image | `devcontainer.yml`, and with the answer `image`, `image.yml` |
 | [Releases](#releases) | a version tag, a release and a changelog. An image has only its `main-*` tags | the same, and the version as a tag on the project's image |
-| Issues for agents | [`fgj`](https://codeberg.org/romaintb/fgj), Forgejo's counterpart of `gh` | `gh` |
+| Issues for agents | [`forge`](docs/agents/issue-tracker.md), Forgejo's counterpart of `gh` | `gh` |
 | [Parent issues](#parent-issues) | `.forgejo/workflows/close-parents.yml` closes them | the software factory closes them |
 
 Both have the issue forms, the pull request template and Renovate's config in `.github/`, where Forgejo reads them too.
@@ -699,8 +699,8 @@ The task installs, in this order:
    [game development](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) in Godot and on the web, and the two
    others that `skill-writer` loads, `cli-for-agents`
    from [Cursor](https://github.com/cursor/plugins) and `find-docs` from
-   [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the commands `ci-events`, `next-issue` and
-   `label-issues` in `~/.local/bin`. Where omp is installed, it also gets [Vale's plugin](#vale-in-omp). They
+   [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the commands `ci-events`, `next-issue`,
+   `label-issues` and `forge` in `~/.local/bin`. Where omp is installed, it also gets [Vale's plugin](#vale-in-omp). They
    [update themselves](#agent-skill-updates) after that.
 8. `setup:hooks`: [the Git hooks](#git-hooks).
 9. `setup:project`: the project's own steps.
@@ -880,12 +880,12 @@ check a pull request against it:
 
 | Template | Asks for |
 |---|---|
-| Bug report (`.github/ISSUE_TEMPLATE/1-bug-report.yml`) | what happened, what you expected, steps to reproduce, and acceptance criteria |
-| Feature request (`.github/ISSUE_TEMPLATE/2-feature-request.yml`) | the problem, the desired outcome, and acceptance criteria |
+| Bug report (`.github/ISSUE_TEMPLATE/1-bug-report.yml`) | the benefit to users in one sentence, what happened, what you expected, steps to reproduce, and acceptance criteria |
+| Feature request (`.github/ISSUE_TEMPLATE/2-feature-request.yml`) | the benefit to users in one sentence, the problem, the desired outcome, and acceptance criteria |
 | Pull request (`.github/pull_request_template.md`) | the reason and the change, what it could break and how to undo it. Then a result for each acceptance criterion, with the checks loosened and what nobody verified |
 
-GitHub and Forgejo don't submit a form while a required field is empty. They don't check what an agent sends with `fgj`,
-`gh` or the API. That is why
+GitHub and Forgejo don't submit a form while a required field is empty. They don't check what an agent sends with `gh`
+or the API, and `forge` checks a form only with `--template`. That is why
 [`docs/agents/software-factory.md`](docs/agents/software-factory.md) tells agents to use the same sections. A review
 treats a criterion without evidence as a finding. You can still open a blank issue.
 

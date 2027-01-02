@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.25.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.24.1...2.25.0) (2027-01-02)
+
+
+### Features
+
+* use forge on Forgejo, and ask for a Benefits line in each issue ([#168](https://git.nickdavenock.pro/Thedougler/repo-template/issues/168)) ([a56910c](https://git.nickdavenock.pro/Thedougler/repo-template/commit/a56910ca5b04839370eecefa19c78d042fe0568d))
+
 ## [2.24.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.24.0...2.24.1) (2027-01-02)
 
 

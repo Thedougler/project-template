@@ -13,12 +13,24 @@ nick=https://git.nickdavenock.pro/Thedougler/skills-src.git
 
 has_vale_plugin() { grep -qs '"vale@agent-tools"' "$HOME/.omp/plugins/installed_plugins.json"; }
 
+# The commands of the skills `ci-events`, `choosing-next-issue`, `labeling-issues` and `forgejo`.
+link_commands() {
+  local script command
+  for script in ci-events/scripts/ci-events.ts choosing-next-issue/scripts/next-issue.ts labeling-issues/scripts/label-issues.ts forgejo/scripts/forge.ts; do
+    command=$(basename "$script" .ts)
+    [ -f "$HOME/.agents/skills/$script" ] || continue
+    mkdir -p "$HOME/.local/bin" && ln -sf "$HOME/.agents/skills/$script" "$HOME/.local/bin/$command" ||
+      echo "setup:skills: could not link the command $command; setup continues without it" >&2
+  done
+}
+
 # Asked for, so also where CI is set: omp sets it for the commands an agent runs.
 if [ "${1:-}" = --update ]; then
   # Only his repository's new skills: the others also hold drafts, or many skills he didn't choose.
   # Context7: /vercel-labs/skills, "update --discover --source"
   skills update --global --yes --no-telemetry
   skills update --global --yes --no-telemetry --source "$nick" --discover
+  link_commands # a new skill can bring one
   # omp://marketplace.md, "Updates, removal, and scope"
   if has_vale_plugin; then omp plugin marketplace update agent-tools && omp plugin upgrade vale@agent-tools; fi
   exit
@@ -38,13 +50,7 @@ if missing "$nick"; then
   add "$nick" --skill '*' || echo "setup:skills: could not install the agent skills from $nick; setup continues without them" >&2
 fi
 
-# The commands of the skills `ci-events`, `choosing-next-issue` and `labeling-issues`.
-for script in ci-events/scripts/ci-events.ts choosing-next-issue/scripts/next-issue.ts labeling-issues/scripts/label-issues.ts; do
-  command=$(basename "$script" .ts)
-  [ -f "$HOME/.agents/skills/$script" ] || continue
-  mkdir -p "$HOME/.local/bin" && ln -sf "$HOME/.agents/skills/$script" "$HOME/.local/bin/$command" ||
-    echo "setup:skills: could not link the command $command; setup continues without it" >&2
-done
+link_commands
 
 # The skills that a repository's plugin manifest lists: add_listed REPOSITORY MANIFEST PATHS, where PATHS is JavaScript that
 # takes the skills' paths from the manifest `m`. One that is there already stays: Nick has his own version of some, under

@@ -223,7 +223,7 @@ This project's own checks go below this line.
 ## Delivery
 
 {% if forge == 'forgejo' -%}
-This project is on Forgejo. Take each command for an issue or a pull request from `docs/agents/issue-tracker.md`: `fgj` has
+This project is on Forgejo. Take each command for an issue or a pull request from `docs/agents/issue-tracker.md`: `forge` has
 the commands of `gh`, which reaches GitHub alone, where an old copy of this project can still exist.
 
 {% endif -%}
@@ -234,7 +234,7 @@ the commands of `gh`, which reaches GitHub alone, where an old copy of this proj
 ### Issue tracker
 
 {% if forge == 'forgejo' -%}
-Issues live in this repository on Forgejo (`fgj` CLI). See `docs/agents/issue-tracker.md`.
+Issues live in this repository on Forgejo (`forge` CLI). See `docs/agents/issue-tracker.md`.
 {%- else -%}
 Issues live in GitHub Issues on this repository (`gh` CLI). See `docs/agents/issue-tracker.md`.
 {%- endif %}
