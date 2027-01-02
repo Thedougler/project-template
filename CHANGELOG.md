@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.26.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.26.0...2.26.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* keep the skills that agent definitions, skills and agent guides name in omp's list ([#178](https://git.nickdavenock.pro/Thedougler/repo-template/issues/178)) ([25aedba](https://git.nickdavenock.pro/Thedougler/repo-template/commit/25aedba248198dbfb70922884432e0b30f9d9342))
+
 ## [2.26.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.25.1...2.26.0) (2027-01-02)
 
 
