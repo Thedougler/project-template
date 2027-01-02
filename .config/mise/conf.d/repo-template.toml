@@ -142,7 +142,7 @@ run = "shared/run.sh ./test-session-start.sh"
 
 [tasks."test:hide-skills"]
 description = "omp hides the skills that don't fit the repository"
-sources = ["scripts/hide-skills.mjs", "scripts/sync-main.sh", ".omp/config.yml", ".omp/config.yml.jinja", "shared/test-hide-skills.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["scripts/hide-skills.mjs", "scripts/sync-main.sh", ".omp/hooks/**", ".omp/config.yml", ".omp/config.yml.jinja", "shared/test-hide-skills.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = "shared/run.sh ./test-hide-skills.sh"
@@ -241,28 +241,28 @@ run = "shared/run.sh ./test-r.sh"
 
 [tasks."e2e:godot-gdscript"]
 description = "A GDScript game sets up, checks, runs, exports and debugs; projects that adopt or decline the profile"
-sources = ["scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "AGENTS.md.jinja", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "*/export_presets.cfg.jinja", ".gitignore.jinja", ".vscode/**", ".omp/*godot*", ".devcontainer/devcontainer.json*", "docs/agents/*godot*", "scripts/godot/load.gd", "scripts/godot/.gdignore", "scripts/godot/test.gd", "scripts/pre-push/lfs.sh", "lefthook.yml", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["scripts/hide-skills.mjs", ".omp/hooks/pre/skills.js", "scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "AGENTS.md.jinja", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "*/export_presets.cfg.jinja", ".gitignore.jinja", ".vscode/**", ".omp/*godot*", ".devcontainer/devcontainer.json*", "docs/agents/*godot*", "scripts/godot/load.gd", "scripts/godot/.gdignore", "scripts/godot/test.gd", "scripts/pre-push/lfs.sh", "lefthook.yml", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh gdscript adoption assets"]
 
 [tasks."e2e:godot-dotnet"]
 description = "A C# game sets up, checks, runs, exports and debugs; a C# project that adopts the profile"
-sources = ["scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "*/export_presets.cfg.jinja", ".gitignore.jinja", ".vscode/**", ".omp/*godot*", ".devcontainer/devcontainer.json*", "docs/agents/*godot*", "scripts/godot/load.gd", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["scripts/hide-skills.mjs", ".omp/hooks/pre/skills.js", "scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "*/export_presets.cfg.jinja", ".gitignore.jinja", ".vscode/**", ".omp/*godot*", ".devcontainer/devcontainer.json*", "docs/agents/*godot*", "scripts/godot/load.gd", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh dotnet dotnet-adoption"]
 
 [tasks."e2e:godot-import"]
 description = "A C# edit starts no import, and everything that Godot reads does"
-sources = ["scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["scripts/hide-skills.mjs", ".omp/hooks/pre/skills.js", "scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh dotnet-import"]
 
 [tasks."e2e:godot-playtests"]
 description = "Playtests, in both languages"
-sources = ["scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "scripts/playtest.mjs", "scripts/godot/playtest.gd", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
+sources = ["scripts/hide-skills.mjs", ".omp/hooks/pre/skills.js", "scripts/godot.mjs", ".config/mise/conf.d/template.toml", ".config/mise/conf.d/*godot*", ".config/mise/conf.d/*toolchain*", ".config/mise/*setup*", "mise.setup.toml", "mise.toml.jinja", "copier.yml", "scripts/setup.sh", "shared/mise.godot.toml", "scripts/playtest.mjs", "scripts/godot/playtest.gd", "shared/test-godot.sh", "shared/mise.toml", "shared/run.sh"]
 outputs = []
 enable_tools = []
 run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh play-gdscript play-visual play-faults play-dotnet"]

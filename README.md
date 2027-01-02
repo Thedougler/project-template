@@ -28,8 +28,8 @@ as they are. Copier asks before it replaces any other file. Review those changes
 better than the template's version, such as `AGENTS.md`'s project sections. Then delete from its `mise.toml` the tasks
 that `.config/mise/conf.d/template.toml` now provides, and keep those that you want to replace the template's.
 
-A project with its own CI, tasks and `AGENTS.md` can take the [agent guide](#agent-guide) alone and still follow their
-updates. Copy with `--data scope=guides`, then import the guide in its `AGENTS.md` with the line
+A project with its own CI, tasks and `AGENTS.md` can take the [agent guide](#agent-guide) and the hook that hides
+unused skills in omp, and still follow their updates. Copy with `--data scope=guides`, then import the guide in its `AGENTS.md` with the line
 `@docs/agents/software-factory.md`.
 
 ## Forgejo or GitHub

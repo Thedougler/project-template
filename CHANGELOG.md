@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.23.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.22.0...2.23.0) (2027-01-02)
+
+
+### Features
+
+* give projects that take only the guides the hook that hides unused skills ([#155](https://git.nickdavenock.pro/Thedougler/repo-template/issues/155)) ([9fe54b8](https://git.nickdavenock.pro/Thedougler/repo-template/commit/9fe54b8e6911c9f13889ac148404c0f0594643e9))
+
 ## [2.22.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.21.1...2.22.0) (2027-01-02)
 
 

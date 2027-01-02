@@ -13,7 +13,7 @@ scope:
   help: Which of the template's files does this project take?
   choices:
     All of them: all
-    Only the agent guide (docs/agents/software-factory.md), for a project with its own CI and tasks: guides
+    Only the agent guide (docs/agents/software-factory.md) and the hook that hides unused skills in omp, for a project with its own CI and tasks: guides
 
 # A project with an answers file and no .forgejo/ is from before this question, when every project was on GitHub.
 forge:
@@ -244,6 +244,16 @@ _exclude:
     !/docs/agents
     /docs/agents/**
     !/docs/agents/software-factory.md
+    !/scripts
+    /scripts/**
+    !/scripts/hide-skills.mjs
+    !/.omp
+    /.omp/**
+    !/.omp/hooks
+    /.omp/hooks/**
+    !/.omp/hooks/pre
+    /.omp/hooks/pre/**
+    !/.omp/hooks/pre/skills.js
     {% endif %}
   # Forgejo reads the issue forms and the pull request template in .github/ too.
   - |

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Keeps the agent skills that don't fit this repository out of omp's skill list. omp's model role `judge` scores each
 // skill against the repository, and the ones that score too low go to `disabledExtensions` in .omp/config.yml.
-// .omp/hooks/pre/session-start.js runs it before the first prompt.
+// .omp/hooks/pre/skills.js runs it before the first prompt.
 import { execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
