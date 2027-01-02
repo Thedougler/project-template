@@ -699,8 +699,8 @@ The task installs, in this order:
    [game development](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) in Godot and on the web, and the two
    others that `skill-writer` loads, `cli-for-agents`
    from [Cursor](https://github.com/cursor/plugins) and `find-docs` from
-   [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the commands `ci-events`, `next-issue`,
-   `label-issues` and `forge` in `~/.local/bin`. Where omp is installed, it also gets [Vale's plugin](#vale-in-omp). They
+   [Context7](https://github.com/upstash/context7), for your user, when they are missing, and the commands that Nick's skills
+   bring, such as `ci-events` and `forge`, in `~/.local/bin`. Where omp is installed, it also gets [Vale's plugin](#vale-in-omp). They
    [update themselves](#agent-skill-updates) after that.
 8. `setup:hooks`: [the Git hooks](#git-hooks).
 9. `setup:project`: the project's own steps.
@@ -749,9 +749,13 @@ value, and never write a secret into the file. See
 
 When you start omp or Claude Code in a project, `scripts/update-skills.sh` updates your agent skills in the background,
 at most once an hour. You see nothing, and the session doesn't wait. It updates every skill in `~/.agents/skills` that the
-[skills CLI](https://github.com/vercel-labs/skills) installed, from any source, and adds new ones from
-[`Thedougler/skills-src`](https://git.nickdavenock.pro/Thedougler/skills-src). It updates [Vale's plugin](#vale-in-omp) in omp too. New
-skills show up in your next session.
+[skills CLI](https://github.com/vercel-labs/skills) installed, from any source. From Nick's own repositories,
+[`Thedougler/skills-src`](https://git.nickdavenock.pro/Thedougler/skills-src) and
+[`Thedougler/factory`](https://git.nickdavenock.pro/Thedougler/factory), it also adds new skills and removes those that are
+gone. It updates [Vale's plugin](#vale-in-omp) in omp too. New skills show up in your next session.
+
+A skill in one of Nick's repositories brings a command with an executable file, `scripts/<command>.ts`. Setup and each update
+link it into `~/.local/bin`, and remove the link when the file is gone.
 
 - **To see what the last update did**, read `~/.agents/.update.log`. It has the security warnings of
   [skills.sh](https://skills.sh) too: a skill with a warning is still updated.

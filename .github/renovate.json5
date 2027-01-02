@@ -3,7 +3,25 @@
 // each update as a pull request.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  customDatasources: {
+    // The newest commit that changed a skill of Thedougler/skills-src, in its public mirror. Skills have no versions, and
+    // Renovate looks up a digest only for one, so each has the version 1.0.0.
+    // Context7: /renovatebot/renovate, "customDatasources digest"
+    skill: {
+      defaultRegistryUrlTemplate: "https://api.github.com/repos/Thedougler/skills/commits?path=skills/{{packageName}}&per_page=1",
+      transformTemplates: ['{"releases": [{"version": "1.0.0", "digest": $[0].sha}]}'],
+    },
+  },
   customManagers: [
+    {
+      // The skill that every project gets a copy of. The rule for it below copies the files.
+      customType: "regex",
+      managerFilePatterns: ["/^shared/vendor-red-phase\\.sh$/"],
+      matchStrings: ["commit=(?<currentDigest>[0-9a-f]{40})"],
+      currentValueTemplate: "1.0.0",
+      depNameTemplate: "red-phase",
+      datasourceTemplate: "custom.skill",
+    },
     {
       // The tools that only some projects get, for Godot or GitHub, each with a comment that says where its versions are.
       // Context7: /renovatebot/renovate, "customManagers regex matchStrings datasource"
@@ -33,6 +51,16 @@
     },
   ],
   packageRules: [
+    {
+      // homelab-ops allows the command: RENOVATE_ALLOWED_COMMANDS in clusters/homelab/infrastructure/renovate/cronjob.yaml.
+      // Context7: /renovatebot/renovate, "postUpgradeTasks fileFilters"
+      matchDatasources: ["custom.skill"],
+      postUpgradeTasks: {
+        commands: ["shared/vendor-red-phase.sh"],
+        fileFilters: [".agents/skills/red-phase/**"],
+        executionMode: "update",
+      },
+    },
     {
       // The tools of the Godot profile. repo-template bumps those it chose, and Godot rewrites the files of a project that
       // it opens in a new minor version, so its version moves only with the project's Copier answer `godot_version`.

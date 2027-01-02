@@ -4,33 +4,68 @@
 # already there is left as it is. A failure never fails the setup. Where omp is installed, it also gets Vale's plugin, whose commands and hooks
 # .omp/extensions/vale.js adds to omp.
 #
-# With --update it brings the skills that are there to their latest instead, and adds Nick's new ones: what
-# update-skills.sh runs when a session starts.
+# With --update it brings the skills that are there to their latest instead, adds Nick's new ones, and removes those that
+# are gone from his repositories: what update-skills.sh runs when a session starts.
 set -euo pipefail
 
-# Nick's own, in his private repository: git signs in to it with your login for Forgejo.
-nick=https://git.nickdavenock.pro/Thedougler/skills-src.git
+# Nick's own, in his private repositories: git signs in to them with your login for Forgejo. A skill that both have comes
+# from the last one.
+nick=https://git.nickdavenock.pro/Thedougler
+sources=("$nick/skills-src.git" "$nick/factory.git")
+lock=$HOME/.agents/.skill-lock.json
 
 has_vale_plugin() { grep -qs '"vale@agent-tools"' "$HOME/.omp/plugins/installed_plugins.json"; }
 
-# The commands of the skills `ci-events`, `choosing-next-issue`, `labeling-issues` and `forgejo`.
-link_commands() {
-  local script command
-  for script in ci-events/scripts/ci-events.ts choosing-next-issue/scripts/next-issue.ts labeling-issues/scripts/label-issues.ts forgejo/scripts/forge.ts; do
-    command=$(basename "$script" .ts)
-    [ -f "$HOME/.agents/skills/$script" ] || continue
-    mkdir -p "$HOME/.local/bin" && ln -sf "$HOME/.agents/skills/$script" "$HOME/.local/bin/$command" ||
-      echo "setup:skills: could not link the command $command; setup continues without it" >&2
+missing() { ! grep -qs "\"source\": \"$1\"" "$lock"; }
+# The task `setup:skills` brings the skills CLI and its Node.js.
+add() { skills add "$@" --global --agent universal claude-code --yes --no-telemetry; }
+
+add_missing_sources() {
+  local source
+  for source in "${sources[@]}"; do
+    ! missing "$source" || add "$source" --skill '*' ||
+      echo "setup:skills: could not install the agent skills from $source; setup continues without them" >&2
   done
+}
+
+# An executable file `scripts/<command>.ts` in a skill of Nick's is a command. homelab-ops' vendor-skills.sh has the same rule
+# for the workspaces. The skills of other makers bring none, because they could replace a command of yours.
+link_commands() {
+  local skills=$HOME/.agents/skills bin=$HOME/.local/bin link name script
+  [ -f "$lock" ] && mkdir -p "$bin" || return 0
+  for link in "$bin"/*; do
+    if [ -L "$link" ] && [ ! -e "$link" ] && [[ $(readlink "$link") == "$skills"/* ]]; then rm "$link"; fi
+  done
+  # shellcheck disable=SC2016 # JavaScript
+  node -p 'Object.entries(JSON.parse(fs.readFileSync(process.argv[1])).skills).filter(([, skill]) => skill.source.startsWith(process.argv[2])).map(([name]) => name).join("\n")' \
+    "$lock" "$nick/" |
+    while read -r name; do
+      for script in "$skills/$name"/scripts/*.ts; do
+        [ ! -x "$script" ] || ln -sf "$script" "$bin/$(basename "$script" .ts)"
+      done
+    done || echo "setup:skills: could not link the commands of the skills; setup continues without them" >&2
+}
+
+# The CLI itself only reports a skill that is gone: its --prune is for the skills of a project.
+# Context7: /vercel-labs/skills, "update --json status skipped reason"
+update_source() {
+  local gone
+  gone=$(skills update --global --yes --no-telemetry --source "$1" --discover --json |
+    node -p 'JSON.parse(fs.readFileSync(0)).filter((skill) => skill.reason === "Deleted upstream").map((skill) => skill.name).join(" ")') || return
+  # shellcheck disable=SC2086 # one argument per name
+  [ -z "$gone" ] || skills remove $gone --global --yes
 }
 
 # Asked for, so also where CI is set: omp sets it for the commands an agent runs.
 if [ "${1:-}" = --update ]; then
-  # Only his repository's new skills: the others also hold drafts, or many skills he didn't choose.
-  # Context7: /vercel-labs/skills, "update --discover --source"
   skills update --global --yes --no-telemetry
-  skills update --global --yes --no-telemetry --source "$nick" --discover
-  link_commands # a new skill can bring one
+  # Only his repositories' new skills: the others also hold drafts, or many skills he didn't choose.
+  # Context7: /vercel-labs/skills, "update --discover --source"
+  for source in "${sources[@]}"; do
+    missing "$source" || update_source "$source" || echo "setup:skills: could not update the agent skills from $source" >&2
+  done
+  add_missing_sources
+  link_commands
   # omp://marketplace.md, "Updates, removal, and scope"
   if has_vale_plugin; then omp plugin marketplace update agent-tools && omp plugin upgrade vale@agent-tools; fi
   exit
@@ -42,14 +77,7 @@ fi
 # A Coder workspace installs them itself at each start, onto its volume (homelab-ops docs/services/coder.md, "Skills").
 [ "${ENVBUILDER:-}" != true ] || exit 0
 
-missing() { ! grep -qs "\"source\": \"$1\"" "$HOME/.agents/.skill-lock.json"; }
-# The task `setup:skills` brings the skills CLI and its Node.js.
-add() { skills add "$@" --global --agent universal claude-code --yes --no-telemetry; }
-
-if missing "$nick"; then
-  add "$nick" --skill '*' || echo "setup:skills: could not install the agent skills from $nick; setup continues without them" >&2
-fi
-
+add_missing_sources
 link_commands
 
 # The skills that a repository's plugin manifest lists: add_listed REPOSITORY MANIFEST PATHS, where PATHS is JavaScript that
