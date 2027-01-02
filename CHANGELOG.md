@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.26.2](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.26.1...2.26.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* name the factory repository in the project directory ([#181](https://git.nickdavenock.pro/Thedougler/repo-template/issues/181)) ([05ebb01](https://git.nickdavenock.pro/Thedougler/repo-template/commit/05ebb01b84b8dc44dcecb8a1beb573926216503d))
+
 ## [2.26.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.26.0...2.26.1) (2027-01-02)
 
 

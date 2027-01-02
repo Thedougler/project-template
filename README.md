@@ -723,8 +723,11 @@ the repository doesn't use, under `disabledExtensions` in `.omp/config.yml`. A s
 project's instructions tell agents to read stays. They are each `AGENTS.md` and `.omp/RULES.md`, and the Markdown files in
 `.omp/agents/`, `.agents/skills/`, `.omp/skills/` and `docs/agents/`. Name the skill as `skill://<name>` or "the skill
 `<name>`". In a table, a column with the heading "Skills" does the same for each name in it, and so does `autoloadSkills`
-in an agent definition. The skills for planning and engineering, such as `grilling` and
-`domain-modeling`, stay in every project: `ALWAYS` in the script lists them. A skill that was just used here stays too.
+in an agent definition. `find-skills` and the skills for planning and engineering, such as `grilling` and
+`domain-modeling`, stay in every project: `ALWAYS` in the script lists them. To keep more skills in your project, create
+`.omp/keep-skills.txt` with one name on each line, which template updates leave alone.
+
+A skill that was just used here stays too.
 That signal fades over the weeks, and omp's judge model decides more and more. The agent sees which skills were hidden,
 and brings back those that its task needs. A hidden skill has no `/skill:<name>` command either: to get one back, delete
 its line and use the skill.

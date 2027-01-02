@@ -34,8 +34,10 @@ skill://<name>, "the skill \`<name>\`", "the \`<name>\` skill", \`<name>\` in a 
 "autoloadSkills" of an agent definition. These are its instruction files, apart from those that Git ignores:
   - AGENTS.md and .omp/RULES.md, also in a subfolder
   - every Markdown file in .omp/agents/, .agents/skills/, .omp/skills/ and docs/agents/
-The engineering skills of mattpocock/skills and those that work with them stay in every repository: ALWAYS in this script.
-Every other one has a value from 0 to 1, from two signals:
+The skills in ALWAYS in this script stay in every repository: find-skills, the engineering skills of mattpocock/skills
+and those that work with them. To keep more of them in this repository, list them in .omp/keep-skills.txt, one name on
+each line. A # starts a comment.
+The judge isn't asked about any skill that stays. Every other one has a value from 0 to 1, from two signals:
   - use in this repository, by omp's session files: 1 for each time that an agent read the skill or that you called it
     with /skill:<name>, at most 2. It halves every 3 weeks.
   - the judge's score, for what the use leaves open. Right after a use the value is 1, whatever the score.
@@ -59,6 +61,8 @@ Examples:
 `;
 
 const CONFIG = ".omp/config.yml";
+// The project's own list. The template doesn't deliver it, so that an update can't conflict with it.
+const KEEP = ".omp/keep-skills.txt";
 const MARK = " # hide-skills";
 const ABOUT = `# Skills that this repository doesn't use. To get one back, delete its line and use the skill.${MARK}`;
 const HEADER = `disabledExtensions:${MARK}`;
@@ -86,13 +90,14 @@ const ABOUT_REPOSITORY = /^(README|AGENTS)\.md$/;
 // The files that instruct agents, whose word on a skill counts.
 const INSTRUCTIONS =
   /(^|\/)(AGENTS|\.omp\/RULES)\.md$|^(\.omp\/agents|\.agents\/skills|\.omp\/skills|docs\/agents)\/.+\.md$/;
-// Nick's way of working in every repository: the skills of mattpocock/skills that omp lists, those that they call
-// (grilling, implement), and riff-with-me, which runs on them.
+// What is useful in every repository: find-skills, and Nick's way of working, which is the skills of mattpocock/skills
+// that omp lists, those that they call (grilling, implement), and riff-with-me, which runs on them.
 const ALWAYS = [
   "code-review",
   "codebase-design",
   "diagnosing-bugs",
   "domain-modeling",
+  "find-skills",
   "grilling",
   "implement",
   "perfect-docs",
@@ -348,6 +353,13 @@ async function named(root) {
   return names;
 }
 
+/** The skills that the project lists in KEEP. */
+function keptByProject(root) {
+  const file = join(root, KEEP);
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8").replace(/#.*/g, "").match(/\S+/g) ?? [];
+}
+
 const hiddenIn = (text) =>
   [...text.matchAll(/^\s*- skill:(\S+) # hide-skills$/gm)].map(
     ([, name]) => name,
@@ -382,7 +394,11 @@ async function hide({ context, dryRun }) {
   const config = join(root, CONFIG);
   const text = existsSync(config) ? readFileSync(config, "utf8") : "";
   const hidden = new Set(hiddenIn(text));
-  const kept = new Set([...ALWAYS, ...(await named(root))]);
+  const kept = new Set([
+    ...ALWAYS,
+    ...keptByProject(root),
+    ...(await named(root)),
+  ]);
   const save = (added, returned) => {
     if (added.length + returned.length === 0) return;
     const names = [...hidden, ...added]
@@ -401,10 +417,11 @@ async function hide({ context, dryRun }) {
     installed(),
     repository(root),
   ]);
-  const skills = [
+  const known = [
     ...here.filter((skill) => !skill.hide),
     ...everywhere.filter(({ name }) => hidden.has(name)),
   ];
+  const skills = known.filter(({ name }) => !kept.has(name));
 
   // As if nothing were hidden, so that hiding skills doesn't lower the limit that hid them. About 4 characters a token.
   const tokens =
@@ -425,9 +442,10 @@ async function hide({ context, dryRun }) {
     : {};
   const scores = saved.print === print ? saved.scores : {};
   const unknown = skills.filter(({ name }) => !(name in scores));
-  // When each skill first appeared here. The first run can't tell, so it takes them all for old.
+  // When each skill first appeared here, also one that stays, which isn't new once it no longer has to. The first run
+  // can't tell, so it takes them all for old.
   const seen = { ...saved.seen };
-  for (const { name } of skills) seen[name] ??= saved.seen ? Date.now() : 0;
+  for (const { name } of known) seen[name] ??= saved.seen ? Date.now() : 0;
   const now = Date.now();
   const scanned = saved.scanned ?? now - HISTORY_MS;
   const uses = Object.fromEntries(
@@ -460,10 +478,7 @@ async function hide({ context, dryRun }) {
   };
   const added = skills
     .map(({ name }) => name)
-    .filter(
-      (name) =>
-        !hidden.has(name) && !kept.has(name) && value(name) < limit(name),
-    )
+    .filter((name) => !hidden.has(name) && value(name) < limit(name))
     .sort();
   // Only the instructions, a new use or another manifest bring a skill back: a start's size differs a little each time.
   const changed = saved.print !== undefined && saved.print !== print;
