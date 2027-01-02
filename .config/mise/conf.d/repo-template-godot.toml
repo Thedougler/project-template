@@ -1,0 +1,46 @@
+# Only for repo-template: the tests that set up and run whole Godot games, minutes each. They start for a change to what only
+# the Godot profile has. What every project has is in no `sources` here, because the `test:*` tasks and `e2e:workspace-bare`
+# check that: copier.yml, template.toml, the setup and the test tools. ci:triggers holds both lists to this.
+# In a file of their own, because mise picks every task of a config file that changed.
+
+[tasks."e2e:godot-gdscript"]
+description = "A GDScript game sets up, checks, runs, exports and debugs; projects that adopt or decline the profile"
+sources = ["scripts/godot.mjs", ".config/mise/conf.d/*with-godot*", "copier-godot.yml", "shared/mise.godot.toml", "*/export_presets.cfg.jinja", ".vscode/**", ".omp/*godot*", "docs/agents/*godot*", "scripts/godot/load.gd", "scripts/godot/.gdignore", "scripts/godot/test.gd", "scripts/pre-push/lfs.sh", "shared/test-godot.sh"]
+outputs = []
+enable_tools = []
+run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh gdscript adoption assets"]
+
+[tasks."e2e:godot-dotnet"]
+description = "A C# game sets up, checks, runs, exports and debugs; a C# project that adopts the profile"
+sources = ["scripts/godot.mjs", ".config/mise/conf.d/*with-godot*", ".config/mise/*setup*", "copier-godot.yml", "shared/mise.godot.toml", "*/export_presets.cfg.jinja", ".vscode/**", ".omp/*godot*", "docs/agents/*godot*", "scripts/godot/load.gd", "shared/test-godot.sh"]
+outputs = []
+enable_tools = []
+run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh dotnet dotnet-adoption"]
+
+[tasks."e2e:godot-import"]
+description = "A C# edit starts no import, and everything that Godot reads does"
+sources = ["scripts/godot.mjs", ".config/mise/conf.d/*with-godot*", ".config/mise/*setup*", "copier-godot.yml", "shared/mise.godot.toml", "shared/test-godot.sh"]
+outputs = []
+enable_tools = []
+run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh dotnet-import"]
+
+[tasks."e2e:godot-playtests"]
+description = "Playtests, in both languages"
+sources = ["scripts/godot.mjs", ".config/mise/conf.d/*with-godot*", ".config/mise/*setup*", "copier-godot.yml", "shared/mise.godot.toml", "scripts/playtest.mjs", "scripts/godot/playtest.gd", "shared/test-godot.sh"]
+outputs = []
+enable_tools = []
+run = ["mise -C shared -E godot bootstrap packages apply --yes", "shared/run.sh ./test-godot.sh play-gdscript play-visual play-faults play-dotnet"]
+
+[tasks."e2e:workspace-gdscript"]
+description = "A GDScript game sets up and runs in its dev container (needs Docker)"
+sources = [".devcontainer/devcontainer.json.jinja", "copier-godot.yml", ".config/mise/conf.d/*with-godot*", "scripts/godot.mjs", "shared/test-workspace.sh"]
+outputs = []
+enable_tools = []
+run = "shared/run.sh ./test-workspace.sh gdscript"
+
+[tasks."e2e:workspace-dotnet"]
+description = "A C# game sets up and runs in its dev container (needs Docker)"
+sources = [".devcontainer/devcontainer.json.jinja", "copier-godot.yml", "scripts/godot.mjs", ".config/mise/conf.d/*with-godot*", ".config/mise/*setup*", "shared/test-workspace.sh"]
+outputs = []
+enable_tools = []
+run = "shared/run.sh ./test-workspace.sh dotnet"

@@ -956,7 +956,7 @@ could change that workflow and take its login.
 
 ## Test the template
 
-The template's own tests are the tasks `test:*` and `e2e:*` in `.config/mise/conf.d/repo-template.toml`, which projects
+The template's own tests are the tasks `test:*` and `e2e:*` in `.config/mise/conf.d/repo-template*.toml`, which projects
 don't get. Each lists every file that it reads as `sources`, and a pull request runs only those that it touches. To run
 one yourself, name it, such as `mise run test:layout`. The `e2e:*` tasks set up whole projects and need Linux or Docker.
 

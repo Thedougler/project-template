@@ -115,64 +115,6 @@ web_checks:
     "Starter: ESLint, linter for JavaScript only": eslint
     None, the project has its own checks: project
 
-# Every Godot project below the root. An addon can bring its own, such as a demo.
-godot_projects:
-  type: yaml
-  when: false
-  default: |-
-    {%- set at = _copier_conf.dst_path ~ '/' -%}
-    {%- set found = [] -%}
-    {%- for depth in ['', '*/', '*/*/', '*/*/*/'] -%}
-    {%- for path in (at ~ depth ~ 'project.godot') | fileglob | sort -%}
-    {%- set root = (path | dirname)[at | length:] or '.' -%}
-    {%- if 'addons' not in root.split('/') and 'node_modules' not in root.split('/') -%}
-    {%- set _ = found.append(root) -%}
-    {%- endif -%}
-    {%- endfor -%}
-    {%- endfor -%}
-    {{ found | to_json }}
-
-# Copier shows a template which files there are and not what is in them, so the version isn't read from project.godot.
-# scripts/godot.mjs compares the two before anything opens the project.
-godot:
-  type: str
-  default: |-
-    {%- if scope == 'guides' or (_copier_conf.dst_path ~ '/mise.toml') | fileglob or godot_projects | length != 1 -%}none
-    {%- elif (_copier_conf.dst_path ~ '/' ~ godot_projects[0] ~ '/*.csproj') | fileglob -%}dotnet
-    {%- else -%}gdscript
-    {%- endif -%}
-  help: Does this project have a Godot 4 game whose setup, checks and export the template should provide?
-  choices:
-    "No": none
-    "Yes, in GDScript": gdscript
-    "Yes, in C#, with Godot's .NET build": dotnet
-
-godot_root:
-  type: str
-  when: "{{ godot != 'none' }}"
-  default: "{{ godot_projects[0] if godot_projects | length == 1 else '' }}"
-  help: Which folder has the game's project.godot? (. for the root)
-  validator: "{% if not godot_root or godot_root.startswith('/') or godot_root.endswith('/') %}Name the folder of project.godot, such as game{% endif %}"
-
-godot_version:
-  type: str
-  when: "{{ godot != 'none' }}"
-  default: 4.8-stable
-  help: Which exact Godot version does the game use? (of the minor version in project.godot)
-  validator: "{% if not godot_version | regex_search('^4[.][0-9]+([.][0-9]+)?-[a-z]+[0-9]*$') %}Name a release of Godot 4, such as 4.8-stable or 4.7.2-stable{% endif %}"
-
-godot_playtests:
-  type: bool
-  when: "{{ godot != 'none' }}"
-  default: false
-  help: Should agents play, inspect and photograph the game's scenes? (tasks, and a virtual display)
-
-dotnet_sdk:
-  type: str
-  when: "{{ godot == 'dotnet' }}"
-  default: "{{ 'global.json' if (_copier_conf.dst_path ~ '/global.json') | fileglob else '10.0.405' }}"
-  help: Which .NET SDK does the game use? (global.json for the version in that file)
-
 package_roots:
   type: yaml
   multiline: true
@@ -274,17 +216,6 @@ _exclude:
     /.release-please-manifest.json
     {% endif %}
   - |
-    {% if godot == 'none' %}
-    /scripts/godot.mjs
-    /scripts/godot
-    /.vscode
-    {% endif %}
-  - |
-    {% if godot == 'none' or not godot_playtests %}
-    /scripts/playtest.mjs
-    /scripts/godot/playtest.gd
-    {% endif %}
-  - |
     {% if not r_command %}
     /r
     /.config/mise/config.r.toml
@@ -292,6 +223,7 @@ _exclude:
   - .git
   - .DS_Store
   - /copier.yml
+  - /copier-godot.yml
   - /CHANGELOG.md
   # The licence of this repository's public copy. A project chooses its own.
   - /LICENSE
@@ -300,6 +232,7 @@ _exclude:
   - /.forgejo/workflows/shared.yml
   - /.forgejo/workflows/e2e.yml
   - /.config/mise/conf.d/repo-template.toml
+  - /.config/mise/conf.d/repo-template-godot.toml
   - /.github/workflows/project-ci.yml
 
 _message_after_copy: &without_r |
@@ -323,9 +256,9 @@ _skip_if_exists:
   - /ruff.toml
   - /biome.json
   - /eslint.config.mjs
-  - "{% if godot != 'none' %}/{{ '' if godot_root == '.' else godot_root ~ '/' }}export_presets.cfg{% endif %}"
-  - /.vscode/settings.json
-  - /.vscode/launch.json
-  - /.vscode/tasks.json
-  - /.omp/lsp.json
-  - /.omp/dap.json
+
+# The Godot profile's questions and files. In a file of their own, so that a change to this one starts no Godot test.
+# Copier appends its `_exclude` and `_skip_if_exists` to those above.
+# Context7: /copier-org/copier, "!include multiple documents"
+---
+!include copier-godot.yml
