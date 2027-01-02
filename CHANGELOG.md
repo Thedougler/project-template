@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.26.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.25.1...2.26.0) (2027-01-02)
+
+
+### Features
+
+* take skills and their commands from skills-src by themselves ([#173](https://git.nickdavenock.pro/Thedougler/repo-template/issues/173)) ([4192d9b](https://git.nickdavenock.pro/Thedougler/repo-template/commit/4192d9bf4910520afe51d81229f251ff80f81412))
+
 ## [2.25.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.25.0...2.25.1) (2027-01-02)
 
 
