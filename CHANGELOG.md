@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.24.1](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.24.0...2.24.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* keep the skills that a repository's rules name in omp's list ([#164](https://git.nickdavenock.pro/Thedougler/repo-template/issues/164)) ([73656e7](https://git.nickdavenock.pro/Thedougler/repo-template/commit/73656e7021f3fee459a9191288e15d64585b5699))
+
 ## [2.24.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.23.0...2.24.0) (2027-01-02)
 
 

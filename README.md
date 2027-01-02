@@ -719,10 +719,13 @@ detached HEAD, with uncommitted changes or untracked files, or when the remote d
 and runs setup there.
 
 A new omp session then runs `scripts/hide-skills.mjs`, before the agent gets its list of skills. It hides the skills that
-the repository doesn't use, under `disabledExtensions` in `.omp/config.yml`. A skill that was just used here stays. That
-signal fades over the weeks, and omp's judge model decides more and more. The agent sees which skills were hidden,
-and brings back those that its task needs. A hidden skill has no `/skill:<name>` command either: to get one back,
-delete its line and use the skill.
+the repository doesn't use, under `disabledExtensions` in `.omp/config.yml`. A skill that `AGENTS.md` or `.omp/RULES.md`
+tells agents to read stays. Name it as `skill://<name>` or "the skill `<name>`". In a table, a column with the heading
+"Skills" does the same for each name in it. The skills for planning and engineering, such as `grilling` and
+`domain-modeling`, stay in every project: `ALWAYS` in the script lists them. A skill that was just used here stays too.
+That signal fades over the weeks, and omp's judge model decides more and more. The agent sees which skills were hidden,
+and brings back those that its task needs. A hidden skill has no `/skill:<name>` command either: to get one back, delete
+its line and use the skill.
 
 `scripts/hide-skills.mjs --help` has the details. To turn it off, delete the script.
 

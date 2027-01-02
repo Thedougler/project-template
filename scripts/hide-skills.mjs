@@ -29,7 +29,10 @@ omp's model role "judge" scores each skill from 0 to 1. It reads the manifests (
 AGENTS.md, the file types and the folders. The scores are kept in the Git folder. The judge is asked again about
 a new skill, and about all of them when a manifest changes more than its numbers.
 
-A skill of the repository itself stays. Every other one has a value from 0 to 1, from two signals:
+A skill of the repository itself stays, and so does one that its AGENTS.md or .omp/RULES.md tells agents to read:
+skill://<name>, "the skill \`<name>\`", "the \`<name>\` skill", or \`<name>\` in a table's column "Skills".
+The engineering skills of mattpocock/skills and those that work with them stay in every repository: ALWAYS in this script.
+Every other one has a value from 0 to 1, from two signals:
   - use in this repository, by omp's session files: 1 for each time that an agent read the skill or that you called it
     with /skill:<name>, at most 2. It halves every 3 weeks.
   - the judge's score, for what the use leaves open. Right after a use the value is 1, whatever the score.
@@ -77,6 +80,28 @@ const QUESTIONS = 30;
 const MANIFEST =
   /(^|\/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|Cargo\.toml|go\.mod|Gemfile|composer\.json|project\.godot|flake\.nix|Dockerfile|(docker-)?compose\.ya?ml|mise\.toml|Chart\.yaml|[^/]+\.csproj)$/;
 const ABOUT_REPOSITORY = /^(README|AGENTS)\.md$/;
+// The files whose word on a skill counts: omp gives both to every session.
+const RULES = ["AGENTS.md", ".omp/RULES.md"];
+// Nick's way of working in every repository: the skills of mattpocock/skills that omp lists, those that they call
+// (grilling, implement), and riff-with-me, which runs on them.
+const ALWAYS = [
+  "code-review",
+  "codebase-design",
+  "diagnosing-bugs",
+  "domain-modeling",
+  "grilling",
+  "implement",
+  "perfect-docs",
+  "pr",
+  "prototype",
+  "research",
+  "resolving-merge-conflicts",
+  "riff-with-me",
+  "tdd",
+  "triage",
+  "wizard",
+  "writing-for-agents",
+];
 
 const exec = promisify(execFile);
 const run = async (command, args, cwd) =>
@@ -268,6 +293,41 @@ async function addUses(uses, root, since, now) {
   }
 }
 
+/** The skills that the repository's rules tell agents to read. A name in backticks alone can be anything, such as a workflow. */
+function named(root) {
+  const names = new Set();
+  const addQuoted = (text) => {
+    for (const [, name] of text.matchAll(/`([\w.-]+)`/g)) names.add(name);
+  };
+  const list = "`[\\w.-]+`(?:(?:,|,?\\s+(?:and|or))\\s+`[\\w.-]+`)*";
+  const mention = new RegExp(
+    `\\bskills?:?\\s+(${list})|(${list})\\s+skills?\\b`,
+    "gi",
+  );
+  for (const file of RULES.map((name) => join(root, name)).filter(existsSync)) {
+    const text = readFileSync(file, "utf8");
+    for (const [, name] of text.matchAll(/skill:\/\/([\w-]+(?:\.[\w-]+)*)/g))
+      names.add(name);
+    for (const [, after, before] of text.matchAll(mention))
+      addQuoted(after ?? before);
+    let column = -1;
+    let inTable = false;
+    for (const line of text.split("\n")) {
+      const row = line.trim();
+      if (!row.startsWith("|")) {
+        inTable = false;
+        continue;
+      }
+      const cells = row.split(/(?<!\\)\|/);
+      if (!inTable)
+        column = cells.findIndex((cell) => /^skills?$/i.test(cell.trim()));
+      else if (column >= 0) addQuoted(cells[column] ?? "");
+      inTable = true;
+    }
+  }
+  return names;
+}
+
 const hiddenIn = (text) =>
   [...text.matchAll(/^\s*- skill:(\S+) # hide-skills$/gm)].map(
     ([, name]) => name,
@@ -302,6 +362,19 @@ async function hide({ context, dryRun }) {
   const config = join(root, CONFIG);
   const text = existsSync(config) ? readFileSync(config, "utf8") : "";
   const hidden = new Set(hiddenIn(text));
+  const kept = new Set([...ALWAYS, ...named(root)]);
+  const save = (added, returned) => {
+    if (added.length + returned.length === 0) return;
+    const names = [...hidden, ...added]
+      .filter((name) => !returned.includes(name))
+      .sort();
+    const updated = withHidden(text, names);
+    if (!dryRun) {
+      writeFileSync(`${config}.new`, updated);
+      renameSync(`${config}.new`, config);
+    }
+    console.log(JSON.stringify({ hidden: added, returned }));
+  };
 
   const [here, everywhere, { print, state }] = await Promise.all([
     listed(root),
@@ -323,7 +396,8 @@ async function hide({ context, dryRun }) {
           sum + (name.length + (description ?? "").length) / 4,
         0,
       );
-  if (tokens < SMALL) return;
+  if (tokens < SMALL)
+    return save([], [...hidden].filter((name) => kept.has(name)).sort());
 
   const memory = join(git, "hide-skills.json");
   const saved = existsSync(memory)
@@ -366,12 +440,16 @@ async function hide({ context, dryRun }) {
   };
   const added = skills
     .map(({ name }) => name)
-    .filter((name) => !hidden.has(name) && value(name) < limit(name))
+    .filter(
+      (name) =>
+        !hidden.has(name) && !kept.has(name) && value(name) < limit(name),
+    )
     .sort();
-  // Only a new use or another manifest brings a skill back by itself: a start's size differs a little each time.
+  // Only the rules, a new use or another manifest bring a skill back: a start's size differs a little each time.
   const changed = saved.print !== undefined && saved.print !== print;
   const returned = [...hidden]
     .filter((name) => {
+      if (kept.has(name)) return true;
       const usedAgain = (uses[name] ?? 0) > (saved.uses?.[name] ?? 0);
       const enough = Math.min(limit(name) + RETURN_MARGIN, 1);
       return usedAgain
@@ -379,16 +457,7 @@ async function hide({ context, dryRun }) {
         : changed && value(name) >= enough;
     })
     .sort();
-  if (added.length + returned.length === 0) return;
-  const names = [...hidden, ...added]
-    .filter((name) => !returned.includes(name))
-    .sort();
-  const updated = withHidden(text, names);
-  if (!dryRun) {
-    writeFileSync(`${config}.new`, updated);
-    renameSync(`${config}.new`, config);
-  }
-  console.log(JSON.stringify({ hidden: added, returned }));
+  save(added, returned);
 }
 
 function fail(message) {
