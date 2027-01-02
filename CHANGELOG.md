@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.0](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.19.4...2.20.0) (2027-01-02)
+
+
+### Features
+
+* install label-issues and describe its labels ([#147](https://git.nickdavenock.pro/Thedougler/repo-template/issues/147)) ([4ee0170](https://git.nickdavenock.pro/Thedougler/repo-template/commit/4ee0170b5c5d4903843b6afd4e3be7a5c7ee6939))
+
 ## [2.19.4](https://git.nickdavenock.pro/Thedougler/repo-template/compare/2.19.3...2.19.4) (2027-01-02)
 
 
